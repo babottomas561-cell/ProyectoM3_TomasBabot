@@ -398,6 +398,10 @@ def pagina_resumen():
             "lineStyles": props(strokeWidth=lit(3), showMarker=lit(True), markerSize=lit(5), shadeArea=lit(True),
                                 areaTransparency=lit(85)),
             "valueAxis": props(show=lit(False), start=lit(0))}
+    # Etiquetas debajo del punto: arriba se recortaban contra el borde del gráfico
+    objs["labels"] = props(show=lit(True), color=color(TEXTO), fontSize=lit(8), fontFamily=lit(FUENTE),
+                           labelDisplayUnits=lit(1000000000), labelPrecision=lit(1),
+                           labelPosition=lit("Under"), labelDensity=lit(60))
     p.agregar("linea_tendencia", "areaChart", X0, y2, w_line, 250,
               query={"Category": [H("Calendario", "Jerarquía Fecha", "Año"), H("Calendario", "Jerarquía Fecha", "Trimestre"),
                                   H("Calendario", "Jerarquía Fecha", "Mes")],
@@ -410,16 +414,13 @@ def pagina_resumen():
     p.agregar("mapa_ciudades", "azureMap", X0 + w_line + GAP, y2, w_mapa, 250,
               query={"Category": [C("Ciudades", "NombreCiudad")], "Latitude": [C("Ciudades", "Latitud")],
                      "Longitude": [C("Ciudades", "Longitud")], "Size": [M("Ventas Netas")]},
-              objects={"bubbleLayer": props(bubbleColor=color(AZUL), bubbleRadius=lit(14), bubbleRadiusMax=lit(40),
-                                            bubbleRadiusMin=lit(10), bubbleTransparency=lit(25)),
+              objects={"bubbleLayer": props(bubbleRadius=lit(14)),
                        "categoryLabels": props(show=lit(True), fontSize=lit(9), color=color(TEXTO)),
-                       "mapStyles": props(mapStyle=lit("grayscale_light"), style=lit("grayscale_light"),
-                                          showLabels=lit(False), stylePicker=lit(False), showStylePicker=lit(False)),
-                       "mapControls": props(zoom=lit(False), pitch=lit(False), compass=lit(False),
-                                            selectionTool=lit(False), showZoomControl=lit(False),
-                                            showPitchControl=lit(False), showCompassControl=lit(False)),
-                       "navigationControls": props(show=lit(False), zoom=lit(False), pitch=lit(False),
-                                                   compass=lit(False), styleSelector=lit(False))},
+                       # Nombres de propiedades leídos de lo que guarda Power BI al apagar las opciones en edición
+                       "mapControls": props(showLabels=lit(False), showStylePicker=lit(False),
+                                            showNavigationControls=lit(False), pitch=lit(False),
+                                            zoom=lit(4.92), centerLatitude=lit(4.8496),
+                                            centerLongitude=lit(-75.3081))},
               vco=con_tooltip(contenedor("Mapa de ventas por ciudad", subtitulo="Tamaño de la burbuja = venta neta")))
     x_suc = X0 + w_line + GAP + w_mapa + GAP
     p.agregar("barras_sucursal", "clusteredBarChart", x_suc, y2, XF - x_suc, 250,
