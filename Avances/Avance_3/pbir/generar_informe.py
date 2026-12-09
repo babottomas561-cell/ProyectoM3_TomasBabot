@@ -421,7 +421,7 @@ def pagina_resumen():
                                             showNavigationControls=lit(False), pitch=lit(False),
                                             zoom=lit(5.55), centerLatitude=lit(5.05),
                                             centerLongitude=lit(-75.15))},
-              vco=con_tooltip(contenedor("Mapa de ventas por ciudad", subtitulo="Burbuja = venta neta · arriba Medellín, derecha Bogotá, centro Pereira, abajo Cali")))
+              vco=con_tooltip(contenedor("Mapa de ventas por ciudad", subtitulo="Norte Medellín · este Bogotá · centro Pereira · sur Cali")))
     x_suc = X0 + w_line + GAP + w_mapa + GAP
     p.agregar("barras_sucursal", "clusteredBarChart", x_suc, y2, XF - x_suc, 250,
               query={"Category": [C("Sucursales", "NombreSucursal")], "Y": [M("Ventas Netas")]},
