@@ -450,6 +450,9 @@ def pagina_resumen():
                        "valueAxis": props(show=lit(False))},
               vco=con_tooltip(contenedor("Ventas netas por marca", subtitulo="Miles de millones de COP")),
               orden=(M("Ventas Netas"), "Descending"))
+    # 10 marcas: con letra 8 y menos separación entran todas sin barra de desplazamiento
+    p.visuales[-1]["visual"]["objects"]["categoryAxis"][0]["properties"].update(
+        {"fontSize": lit(8), "innerPadding": lit(15)})
     p.agregar("barras_pago", "clusteredBarChart", X0 + w3 + GAP, y3, w3, h3,
               query={"Category": [C("Facturas", "MetodoPago")], "Y": [M("% Participación")]},
               objects={**ejes_estilo(valores=False), **colores_serie(VIOLETA), "valueAxis": props(show=lit(False)),
