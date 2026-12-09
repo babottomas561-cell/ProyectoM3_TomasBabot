@@ -758,7 +758,7 @@ def pagina_rls():
 
     y2 = y + 84 + GAP
     h2 = ALTO - y2 - 12
-    w_t = 520
+    w_t = 455
     p.agregar("tabla_visible", "pivotTable", X0, y2, w_t, h2,
               query={"Rows": [H("Sucursales", "Jerarquía Geográfica", "Ciudad"),
                               H("Sucursales", "Jerarquía Geográfica", "Sucursal")],
