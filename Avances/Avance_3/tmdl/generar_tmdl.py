@@ -245,6 +245,26 @@ MEDIDAS = [
     ("4. Tiempo", "Color Variación",
      'IF([Variación Interanual %] < 0, "#D64550", "#1A7F5A")', None,
      "Color para formato condicional: rojo si cae, verde si crece."),
+    ("4. Tiempo", "Variación Último Año %",
+     """
+			VAR PrimerDia = CALCULATE(MIN(Calendario[Fecha]), ALL(Calendario))
+			VAR PrimerAnioCompleto = IF(MONTH(PrimerDia) = 1 && DAY(PrimerDia) = 1, YEAR(PrimerDia), YEAR(PrimerDia) + 1)
+			VAR FechaMax = MAX(Calendario[Fecha])
+			VAR Anio = IF(FechaMax = DATE(YEAR(FechaMax), 12, 31), YEAR(FechaMax), YEAR(FechaMax) - 1)
+			VAR Actual = CALCULATE([Ventas Netas], REMOVEFILTERS(Calendario), Calendario[Anio] = Anio)
+			VAR Anterior = CALCULATE([Ventas Netas], REMOVEFILTERS(Calendario), Calendario[Anio] = Anio - 1)
+			RETURN
+			    IF(Anio - 1 >= PrimerAnioCompleto, DIVIDE(Actual - Anterior, Anterior))""", "+0.0%;-0.0%;0.0%",
+     "Crecimiento del último año completo dentro del período elegido contra el año anterior (con todos los datos: 2024 vs. 2023). Sirve para las tarjetas y tablas que no tienen un año en contexto."),
+    ("4. Tiempo", "Color Variación Último Año",
+     'IF([Variación Último Año %] < 0, "#D64550", "#1A7F5A")', None,
+     "Color para formato condicional de la variación del último año completo."),
+    ("4. Tiempo", "Etiqueta Último Año",
+     """
+			VAR FechaMax = MAX(Calendario[Fecha])
+			VAR Anio = IF(FechaMax = DATE(YEAR(FechaMax), 12, 31), YEAR(FechaMax), YEAR(FechaMax) - 1)
+			RETURN "Variación " & Anio & " vs. " & (Anio - 1)""", None,
+     "Texto que acompaña a la variación del último año completo."),
     ("4. Tiempo", "Ventas Acumuladas Año", "TOTALYTD([Ventas Netas], Calendario[Fecha])", MONEDA,
      "Venta neta acumulada desde el 1 de enero (YTD)."),
     ("4. Tiempo", "Ventas Mes Anterior",
