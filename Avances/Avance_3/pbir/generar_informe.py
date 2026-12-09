@@ -1,0 +1,814 @@
+"""Genera el informe del Avance 3 en formato PBIR (Power BI Enhanced Report Format).
+
+Escribe en ./informe/ la carpeta definition/ con páginas y objetos visuales, más el tema propio
+StaticResources/RegisteredResources/TechCoreTema.json. Después ese contenido se publica en el
+servicio con la API de Fabric (Create Report / Update Report Definition) atado al modelo semántico
+Avance_3_Dashboard_PowerBI.
+
+Lienzo: 1280 x 720. Columna izquierda oscura con navegación; contenido a la derecha.
+"""
+import json
+import shutil
+from pathlib import Path
+
+AQUI = Path(__file__).parent
+SALIDA = AQUI / "informe"
+
+# ---------------------------------------------------------------------------
+# Paleta y medidas de diseño
+# ---------------------------------------------------------------------------
+NAVY = "#0F172A"
+NAVY_2 = "#1E293B"
+FONDO = "#F1F5F9"
+BLANCO = "#FFFFFF"
+TEXTO = "#0F172A"
+TEXTO_2 = "#64748B"
+AZUL = "#2563EB"
+TURQUESA = "#0EA5A4"
+VIOLETA = "#7C3AED"
+AMBAR = "#F59E0B"
+ROJO = "#D64550"
+VERDE = "#1A7F5A"
+PALETA = [AZUL, TURQUESA, VIOLETA, AMBAR, "#EC4899", "#10B981", "#64748B", "#F97316", "#06B6D4", "#84CC16"]
+
+ANCHO, ALTO = 1280, 720
+RIEL = 184          # ancho de la columna de navegación
+X0 = RIEL + 16      # inicio del contenido
+XF = ANCHO - 16     # fin del contenido
+GAP = 12
+
+FUENTE = "Segoe UI"
+FUENTE_B = "Segoe UI Semibold"
+
+
+# ---------------------------------------------------------------------------
+# Helpers de expresiones PBIR
+# ---------------------------------------------------------------------------
+def lit(v):
+    """Literal PBIR: strings entre comillas simples, números con sufijo D, booleanos tal cual."""
+    if isinstance(v, bool):
+        return {"expr": {"Literal": {"Value": "true" if v else "false"}}}
+    if isinstance(v, (int, float)):
+        return {"expr": {"Literal": {"Value": f"{v}D"}}}
+    return {"expr": {"Literal": {"Value": f"'{v}'"}}}
+
+
+def color(c):
+    return {"solid": {"color": lit(c)}}
+
+
+def color_medida(medida):
+    return {"solid": {"color": {"expr": {"Measure": {"Expression": {"SourceRef": {"Entity": "Medidas"}},
+                                                     "Property": medida}}}}}
+
+
+def props(**kw):
+    return [{"properties": kw}]
+
+
+def M(nombre, tabla="Medidas"):
+    return ("measure", tabla, nombre)
+
+
+def C(tabla, columna):
+    return ("column", tabla, columna)
+
+
+def H(tabla, jerarquia, nivel):
+    return ("level", tabla, jerarquia, nivel)
+
+
+def campo(ref):
+    if ref[0] == "measure":
+        _, t, n = ref
+        return {"Measure": {"Expression": {"SourceRef": {"Entity": t}}, "Property": n}}, f"{t}.{n}", n
+    if ref[0] == "column":
+        _, t, n = ref
+        return {"Column": {"Expression": {"SourceRef": {"Entity": t}}, "Property": n}}, f"{t}.{n}", n
+    _, t, h, n = ref
+    jerarquia = {"Hierarchy": {"Expression": {"SourceRef": {"Entity": t}}, "Hierarchy": h}}
+    return ({"HierarchyLevel": {"Expression": jerarquia, "Level": n}}, f"{t}.{h}.{n}", n)
+
+
+def proyecciones(refs, activa=True):
+    out = []
+    for i, r in enumerate(refs):
+        f, q, n = campo(r)
+        p = {"field": f, "queryRef": q, "nativeQueryRef": n}
+        if r[0] != "measure" and activa:
+            p["active"] = True
+        out.append(p)
+    return {"projections": out}
+
+
+def contenedor(titulo=None, fondo=BLANCO, borde=True, sombra=True, radio=10, padding=8, subtitulo=None):
+    o = {
+        "background": props(show=lit(True), color=color(fondo), transparency=lit(0)),
+        "border": props(show=lit(borde), color=color("#E2E8F0"), radius=lit(radio), width=lit(1)),
+        "dropShadow": props(show=lit(sombra), color=color("#0F172A"), transparency=lit(92),
+                            position=lit("Outer"), preset=lit("Custom"), shadowBlur=lit(10),
+                            shadowDistance=lit(2), shadowSpread=lit(0), angle=lit(90)),
+        "padding": props(top=lit(padding), bottom=lit(padding), left=lit(padding + 4), right=lit(padding + 4)),
+        "visualHeader": props(show=lit(False)),
+    }
+    if titulo:
+        o["title"] = props(show=lit(True), text=lit(titulo), fontColor=color(TEXTO), fontSize=lit(11),
+                           fontFamily=lit(FUENTE_B), bold=lit(False))
+        if subtitulo:
+            o["subTitle"] = props(show=lit(True), text=lit(subtitulo), fontColor=color(TEXTO_2), fontSize=lit(8),
+                                  fontFamily=lit(FUENTE))
+    else:
+        o["title"] = props(show=lit(False))
+    return o
+
+
+class Pagina:
+    def __init__(self, nombre, titulo, oculta=False, ancho=ANCHO, alto=ALTO, tipo=None):
+        self.nombre, self.titulo, self.oculta = nombre, titulo, oculta
+        self.ancho, self.alto, self.tipo = ancho, alto, tipo
+        self.visuales = []
+        self.z = 0
+
+    def agregar(self, nombre, tipo, x, y, w, h, query=None, objects=None, vco=None, orden=None, extra=None):
+        self.z += 1000
+        v = {"visualType": tipo}
+        if query:
+            v["query"] = {"queryState": {rol: proyecciones(refs) for rol, refs in query.items()}}
+            if orden:
+                ref, dirn = orden
+                f, _, _ = campo(ref)
+                v["query"]["sortDefinition"] = {"sort": [{"field": f, "direction": dirn}], "isDefaultSort": True}
+        if objects:
+            v["objects"] = objects
+        v["visualContainerObjects"] = vco if vco is not None else contenedor()
+        v["drillFilterOtherVisuals"] = True
+        if extra:
+            v.update(extra)
+        self.visuales.append({
+            "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+            "name": nombre,
+            "position": {"x": x, "y": y, "z": self.z, "height": h, "width": w, "tabOrder": self.z},
+            "visual": v,
+        })
+
+
+# ---------------------------------------------------------------------------
+# Bloques reutilizables
+# ---------------------------------------------------------------------------
+def texto(p, nombre, x, y, w, h, corridas, fondo=None, align="left"):
+    """corridas: lista de párrafos; cada párrafo es lista de (texto, tamaño, color, negrita)."""
+    parrafos = []
+    for par in corridas:
+        runs = []
+        for (t, size, col, bold) in par:
+            estilo = {"fontSize": f"{size}pt", "color": col, "fontFamily": FUENTE_B if bold else FUENTE}
+            if bold:
+                estilo["fontWeight"] = "bold"
+            runs.append({"value": t, "textStyle": estilo})
+        parrafos.append({"textRuns": runs, "horizontalTextAlignment": align})
+    vco = contenedor(fondo=fondo or BLANCO, borde=False, sombra=False, padding=0)
+    vco["background"] = props(show=lit(fondo is not None), color=color(fondo or BLANCO), transparency=lit(0))
+    p.agregar(nombre, "textbox", x, y, w, h, objects={"general": [{"properties": {"paragraphs": parrafos}}]}, vco=vco)
+
+
+def rectangulo(p, nombre, x, y, w, h, relleno, radio=0):
+    objs = {
+        "shape": props(tileShape=lit("rectangleRounded" if radio else "rectangle"), roundEdge=lit(radio)),
+        "fill": props(show=lit(True), fillColor=color(relleno), transparency=lit(0)),
+        "outline": props(show=lit(False)),
+    }
+    vco = {"background": props(show=lit(False)), "border": props(show=lit(False)),
+           "dropShadow": props(show=lit(False)), "title": props(show=lit(False)),
+           "visualHeader": props(show=lit(False))}
+    p.agregar(nombre, "shape", x, y, w, h, objects=objs, vco=vco)
+
+
+def tarjeta(p, nombre, x, y, w, h, medida, etiqueta, acento=AZUL, unidades="Auto", decimales=None):
+    labels = dict(color=color(TEXTO), fontSize=lit(22), fontFamily=lit(FUENTE_B), labelDisplayUnits=lit(
+        {"Auto": 0, "Miles": 1000, "Millones": 1000000, "MilesMillones": 1000000000, "Ninguna": 1}[unidades]))
+    if decimales is not None:
+        labels["labelPrecision"] = lit(decimales)
+    objs = {
+        "labels": props(**labels),
+        "categoryLabels": props(show=lit(True), color=color(TEXTO_2), fontSize=lit(9), fontFamily=lit(FUENTE)),
+    }
+    vco = contenedor(padding=6)
+    vco["border"] = props(show=lit(True), color=color("#E2E8F0"), radius=lit(10), width=lit(1))
+    # franja de color a la izquierda que identifica la tarjeta
+    rectangulo(p, nombre + "_acento", x, y + 14, 4, h - 28, acento, radio=2)
+    p.agregar(nombre, "card", x, y, w, h, query={"Values": [M(medida)]}, objects=objs, vco=vco,
+              extra={"visualContainerObjects": {**vco, "title": props(show=lit(False))}})
+    # el nombre visible de la tarjeta lo da categoryLabels; se renombra con la etiqueta pedida
+    p.visuales[-1]["visual"]["query"]["queryState"]["Values"]["projections"][0]["displayName"] = etiqueta
+
+
+def segmentador(p, nombre, x, y, w, h, ref, titulo, modo="Dropdown"):
+    objs = {
+        "data": props(mode=lit(modo)),
+        "header": props(show=lit(True), fontColor=color(TEXTO_2), textSize=lit(9), fontFamily=lit(FUENTE)),
+        "items": props(fontColor=color(TEXTO), textSize=lit(10), fontFamily=lit(FUENTE)),
+        "selection": props(selectAllCheckboxEnabled=lit(True), singleSelect=lit(False)),
+    }
+    vco = contenedor(padding=4)
+    p.agregar(nombre, "slicer", x, y, w, h, query={"Values": [ref]}, objects=objs, vco=vco)
+    p.visuales[-1]["visual"]["query"]["queryState"]["Values"]["projections"][0]["displayName"] = titulo
+
+
+def riel(p, activa):
+    """Columna izquierda: marca, navegación entre páginas y pie."""
+    rectangulo(p, "riel_fondo", 0, 0, RIEL, ALTO, NAVY)
+    texto(p, "riel_marca", 16, 20, RIEL - 24, 64, [
+        [("TechCore", 20, BLANCO, True)],
+        [("Ventas Colombia · 2014 a 2025", 8, "#94A3B8", False)],
+    ])
+    rectangulo(p, "riel_linea", 16, 92, RIEL - 32, 1, NAVY_2)
+    objs = {
+        "fill": [
+            {"properties": {"show": lit(True), "fillColor": color(NAVY), "transparency": lit(0)}},
+            {"properties": {"fillColor": color(AZUL)}, "selector": {"id": "selected"}},
+            {"properties": {"fillColor": color(NAVY_2)}, "selector": {"id": "hover"}},
+        ],
+        "text": [
+            {"properties": {"show": lit(True), "fontColor": color("#CBD5E1"), "fontSize": lit(10),
+                            "fontFamily": lit(FUENTE), "horizontalAlignment": lit("left"),
+                            "leftMargin": lit(12)}},
+            {"properties": {"fontColor": color(BLANCO), "bold": lit(True)}, "selector": {"id": "selected"}},
+        ],
+        "outline": props(show=lit(False)),
+        "shape": props(tileShape=lit("rectangleRounded"), roundEdge=lit(6)),
+        "layout": props(orientation=lit(1), cellPadding=lit(6), rowCount=lit(6)),
+    }
+    vco = {"background": props(show=lit(False)), "border": props(show=lit(False)),
+           "dropShadow": props(show=lit(False)), "title": props(show=lit(False)),
+           "visualHeader": props(show=lit(False))}
+    p.agregar("riel_navegacion", "pageNavigator", 12, 104, RIEL - 24, 300, objects=objs, vco=vco)
+    texto(p, "riel_pie", 16, ALTO - 70, RIEL - 24, 56, [
+        [("DataVision Analytics", 8, "#94A3B8", True)],
+        [("Fuente: ventas.csv (30.000 ventas)", 7, "#64748B", False)],
+        [("Proyecto Integrador M3 · Henry", 7, "#64748B", False)],
+    ])
+
+
+def encabezado(p, subtitulo):
+    """Título dinámico (tarjeta con la medida Título Dashboard) y subtítulo de la página."""
+    objs = {
+        "labels": props(color=color(TEXTO), fontSize=lit(17), fontFamily=lit(FUENTE_B)),
+        "categoryLabels": props(show=lit(False)),
+    }
+    vco = {"background": props(show=lit(False)), "border": props(show=lit(False)),
+           "dropShadow": props(show=lit(False)), "title": props(show=lit(False)),
+           "visualHeader": props(show=lit(False)), "padding": props(top=lit(0), bottom=lit(0), left=lit(0), right=lit(0))}
+    p.agregar("titulo_dinamico", "card", X0 - 6, 8, 760, 36, query={"Values": [M("Título Dashboard")]},
+              objects=objs, vco=vco)
+    texto(p, "subtitulo", X0, 42, 760, 22, [[(subtitulo, 9, TEXTO_2, False)]])
+
+
+def fila_segmentadores(p, y=12, ciudades=True):
+    """Segmentadores comunes arriba a la derecha (fecha, ciudad, marca, método de pago, rango de edad)."""
+    w = 150
+    xs = XF - w
+    segmentador(p, "seg_fecha", xs, y, w, 52, C("Calendario", "Fecha"), "Rango de fechas", modo="Between")
+    defs = [("seg_pago", C("Facturas", "MetodoPago"), "Método de pago"),
+            ("seg_marca", C("Productos", "Marca"), "Marca"),
+            ("seg_edad", C("Clientes", "RangoEdad"), "Rango de edad")]
+    if ciudades:
+        defs.append(("seg_ciudad", C("Ciudades", "NombreCiudad"), "Ciudad"))
+    x = xs
+    for nombre, ref, titulo in defs:
+        x -= (118 + 8)
+        segmentador(p, nombre, x, y, 118, 52, ref, titulo)
+
+
+def ejes_estilo(categoria=True, valores=True, unidades=1000000000, sufijo_titulo=False):
+    o = {}
+    if categoria:
+        o["categoryAxis"] = props(show=lit(True), labelColor=color(TEXTO_2), fontSize=lit(9),
+                                  fontFamily=lit(FUENTE), showAxisTitle=lit(False), gridlineShow=lit(False))
+    if valores:
+        o["valueAxis"] = props(show=lit(True), labelColor=color(TEXTO_2), fontSize=lit(8), fontFamily=lit(FUENTE),
+                               showAxisTitle=lit(False), labelDisplayUnits=lit(unidades),
+                               gridlineShow=lit(True), gridlineColor=color("#E2E8F0"), gridlineStyle=lit("dotted"))
+    return o
+
+
+def leyenda(show=True, pos="Top"):
+    return {"legend": props(show=lit(show), position=lit(pos), labelColor=color(TEXTO_2), fontSize=lit(8),
+                            fontFamily=lit(FUENTE))}
+
+
+def etiquetas(show=True, unidades=1000000000, decimales=1, size=8, col=TEXTO_2):
+    return {"labels": props(show=lit(show), color=color(col), fontSize=lit(size), fontFamily=lit(FUENTE),
+                            labelDisplayUnits=lit(unidades), labelPrecision=lit(decimales))}
+
+
+def colores_serie(c):
+    return {"dataPoint": props(fill=color(c))}
+
+
+# ---------------------------------------------------------------------------
+# Página 1: Resumen ejecutivo
+# ---------------------------------------------------------------------------
+def pagina_resumen():
+    p = Pagina("resumen", "Resumen ejecutivo")
+    rectangulo(p, "fondo", RIEL, 0, ANCHO - RIEL, ALTO, FONDO)
+    riel(p, "resumen")
+    encabezado(p, "Panorama general de ventas, ticket y descuentos. Los filtros de arriba afectan a toda la página.")
+    fila_segmentadores(p)
+
+    y = 76
+    w = (XF - X0 - 4 * GAP) / 5
+    kpis = [("kpi_ventas", "Ventas Netas", "Ventas netas (COP)", AZUL, "MilesMillones", 1),
+            ("kpi_facturas", "Cantidad Facturas", "Facturas", TURQUESA, "Ninguna", 0),
+            ("kpi_ticket", "Ticket Promedio", "Ticket promedio (COP)", VIOLETA, "Millones", 2),
+            ("kpi_unidades", "Unidades Vendidas", "Unidades vendidas", AMBAR, "Ninguna", 0),
+            ("kpi_margen", "Margen por Descuento %", "Margen por descuento", VERDE, "Ninguna", 1)]
+    for i, (n, med, et, col, u, d) in enumerate(kpis):
+        tarjeta(p, n, X0 + i * (w + GAP), y, w, 84, med, et, acento=col, unidades=u, decimales=d)
+
+    # Tendencia mensual: venta actual vs año anterior
+    y2 = y + 84 + GAP
+    w_line = 640
+    objs = {**ejes_estilo(unidades=1000000000), **leyenda(),
+            "dataPoint": [{"properties": {"fill": color(AZUL)}, "selector": {"metadata": "Medidas.Ventas Netas"}},
+                          {"properties": {"fill": color("#94A3B8")},
+                           "selector": {"metadata": "Medidas.Ventas Año Anterior"}}],
+            "lineStyles": [{"properties": {"strokeWidth": lit(3), "lineStyle": lit("solid"), "showMarker": lit(False)},
+                            "selector": {"metadata": "Medidas.Ventas Netas"}},
+                           {"properties": {"strokeWidth": lit(2), "lineStyle": lit("dashed")},
+                            "selector": {"metadata": "Medidas.Ventas Año Anterior"}}]}
+    p.agregar("linea_tendencia", "lineChart", X0, y2, w_line, 250,
+              query={"Category": [H("Calendario", "Jerarquía Fecha", "Año"), H("Calendario", "Jerarquía Fecha", "Trimestre"),
+                                  H("Calendario", "Jerarquía Fecha", "Mes")],
+                     "Y": [M("Ventas Netas"), M("Ventas Año Anterior")]},
+              objects=objs, vco=contenedor("Evolución de las ventas netas",
+                                           subtitulo="Año actual vs. año anterior · usá las flechas para bajar a trimestre y mes"))
+
+    # Mapa de burbujas por ciudad
+    p.agregar("mapa_ciudades", "map", X0 + w_line + GAP, y2, XF - X0 - w_line - GAP, 250,
+              query={"Category": [C("Ciudades", "NombreCiudad")], "Latitude": [C("Ciudades", "Latitud")],
+                     "Longitude": [C("Ciudades", "Longitud")], "Size": [M("Ventas Netas")]},
+              objects={"dataPoint": props(defaultColor=color(AZUL), showAllDataPoints=lit(True)),
+                       "categoryLabels": props(show=lit(True), color=color(TEXTO), fontSize=lit(9)),
+                       "bubbles": props(bubbleSize=lit(12)),
+                       "mapControls": props(autoZoom=lit(True))},
+              vco=contenedor("Ventas por ciudad", subtitulo="Tamaño de la burbuja = venta neta"))
+
+    # Fila inferior: marcas, métodos de pago, categorías
+    y3 = y2 + 250 + GAP
+    h3 = ALTO - y3 - 12
+    w3 = (XF - X0 - 2 * GAP) / 3
+    p.agregar("barras_marca", "clusteredBarChart", X0, y3, w3, h3,
+              query={"Category": [C("Productos", "Marca")], "Y": [M("Ventas Netas")]},
+              objects={**ejes_estilo(valores=False), **etiquetas(), **colores_serie(AZUL),
+                       "valueAxis": props(show=lit(False))},
+              vco=contenedor("Ventas netas por marca", subtitulo="Miles de millones de COP"),
+              orden=(M("Ventas Netas"), "Descending"))
+    p.agregar("dona_pago", "donutChart", X0 + w3 + GAP, y3, w3, h3,
+              query={"Category": [C("Facturas", "MetodoPago")], "Y": [M("Ventas Netas")]},
+              objects={**leyenda(pos="Right"),
+                       "labels": props(show=lit(True), labelStyle=lit("Percent of total"), color=color(TEXTO_2),
+                                       fontSize=lit(8)),
+                       "slices": props(innerRadiusRatio=lit(62))},
+              vco=contenedor("Participación por método de pago"))
+    p.agregar("barras_categoria", "clusteredColumnChart", X0 + 2 * (w3 + GAP), y3, w3, h3,
+              query={"Category": [C("Productos", "Categoria")], "Y": [M("Ventas Netas")]},
+              objects={**ejes_estilo(valores=False), **etiquetas(), **colores_serie(TURQUESA),
+                       "valueAxis": props(show=lit(False))},
+              vco=contenedor("Ventas netas por categoría", subtitulo="Miles de millones de COP"),
+              orden=(M("Ventas Netas"), "Descending"))
+    return p
+
+
+# ---------------------------------------------------------------------------
+# Página 2: Productos y marcas
+# ---------------------------------------------------------------------------
+def pagina_productos():
+    p = Pagina("productos", "Productos y marcas")
+    rectangulo(p, "fondo", RIEL, 0, ANCHO - RIEL, ALTO, FONDO)
+    riel(p, "productos")
+    encabezado(p, "Qué se vende: concentración 80/20, precio efectivo y peso de cada marca y categoría.")
+    fila_segmentadores(p)
+
+    y = 76
+    w = (XF - X0 - 3 * GAP) / 4
+    kpis = [("kpi_unid", "Unidades Vendidas", "Unidades vendidas", AMBAR, "Ninguna", 0),
+            ("kpi_precio", "Precio Promedio por Unidad", "Precio efectivo por unidad (COP)", AZUL, "Millones", 2),
+            ("kpi_upf", "Unidades por Factura", "Unidades por factura", TURQUESA, "Ninguna", 2),
+            ("kpi_desc", "% Descuento", "Descuento sobre precio de lista", ROJO, "Ninguna", 2)]
+    for i, (n, med, et, col, u, d) in enumerate(kpis):
+        tarjeta(p, n, X0 + i * (w + GAP), y, w, 84, med, et, acento=col, unidades=u, decimales=d)
+
+    y2 = y + 84 + GAP
+    w_par = 640
+    objs = {**ejes_estilo(unidades=1000000000), **leyenda(),
+            "dataPoint": [{"properties": {"fill": color(AZUL)}, "selector": {"metadata": "Medidas.Ventas Netas"}},
+                          {"properties": {"fill": color(AMBAR)},
+                           "selector": {"metadata": "Medidas.% Acumulado Pareto"}}],
+            "lineStyles": props(strokeWidth=lit(3), showMarker=lit(True)),
+            "categoryAxis": props(show=lit(True), labelColor=color(TEXTO_2), fontSize=lit(7),
+                                  showAxisTitle=lit(False), maxMarginFactor=lit(40)),
+            "y1AxisReferenceLine": [{"properties": {"show": lit(True), "value": lit(0.8), "lineColor": color(ROJO),
+                                                    "style": lit("dashed"), "displayName": lit("80 %")},
+                                     "selector": {"id": "1"}}]}
+    p.agregar("pareto_productos", "lineClusteredColumnComboChart", X0, y2, w_par, 260,
+              query={"Category": [C("Productos", "Nombre")], "Y": [M("Ventas Netas")],
+                     "Y2": [M("% Acumulado Pareto")]},
+              objects=objs, vco=contenedor("Curva de Pareto de productos",
+                                           subtitulo="Barras: venta neta · Línea: % acumulado de la venta"),
+              orden=(M("Ventas Netas"), "Descending"))
+
+    p.agregar("treemap_categoria", "treemap", X0 + w_par + GAP, y2, XF - X0 - w_par - GAP, 260,
+              query={"Group": [C("Productos", "Categoria")], "Details": [C("Productos", "Marca")],
+                     "Values": [M("Ventas Netas")]},
+              objects={**leyenda(show=False), "labels": props(show=lit(True), fontSize=lit(8)),
+                       "categoryLabels": props(show=lit(True), fontSize=lit(9))},
+              vco=contenedor("Mapa de árbol: categoría y marca", subtitulo="Área = venta neta"))
+
+    y3 = y2 + 260 + GAP
+    h3 = ALTO - y3 - 12
+    w_sc = 470
+    p.agregar("dispersion_productos", "scatterChart", X0, y3, w_sc, h3,
+              query={"Category": [C("Productos", "Nombre")], "Series": [C("Productos", "Categoria")],
+                     "X": [M("Precio Promedio por Unidad")], "Y": [M("Unidades Vendidas")],
+                     "Size": [M("Ventas Netas")]},
+              objects={**leyenda(pos="Top"),
+                       "categoryAxis": props(show=lit(True), labelColor=color(TEXTO_2), fontSize=lit(8),
+                                             showAxisTitle=lit(True), titleText=lit("Precio efectivo por unidad"),
+                                             labelDisplayUnits=lit(1000000), gridlineShow=lit(False)),
+                       "valueAxis": props(show=lit(True), labelColor=color(TEXTO_2), fontSize=lit(8),
+                                          showAxisTitle=lit(True), titleText=lit("Unidades"),
+                                          gridlineColor=color("#E2E8F0"), gridlineStyle=lit("dotted")),
+                       "bubbles": props(bubbleSize=lit(-10))},
+              vco=contenedor("Precio vs. volumen por producto", subtitulo="Burbuja = venta neta · color = categoría"))
+
+    p.agregar("matriz_productos", "pivotTable", X0 + w_sc + GAP, y3, XF - X0 - w_sc - GAP, h3,
+              query={"Rows": [H("Productos", "Jerarquía Producto", "Categoría"),
+                              H("Productos", "Jerarquía Producto", "Marca"),
+                              H("Productos", "Jerarquía Producto", "Producto")],
+                     "Values": [M("Ventas Netas"), M("% Participación Categoría"), M("Unidades Vendidas"),
+                                M("Ranking Producto")]},
+              objects=estilo_matriz(), vco=contenedor("Detalle por categoría, marca y producto",
+                                                      subtitulo="Expandí con + para bajar de nivel"),
+              orden=(M("Ventas Netas"), "Descending"))
+    return p
+
+
+def estilo_matriz(barras=("Medidas.Ventas Netas",)):
+    o = {
+        "grid": props(gridVertical=lit(False), gridHorizontal=lit(True), gridHorizontalColor=color("#E2E8F0"),
+                      rowPadding=lit(3), textSize=lit(9), outlineColor=color("#E2E8F0")),
+        "columnHeaders": props(fontColor=color(TEXTO_2), backColor=color(BLANCO), fontSize=lit(9),
+                               fontFamily=lit(FUENTE_B), wordWrap=lit(True), alignment=lit("Center")),
+        "rowHeaders": props(fontColor=color(TEXTO), fontSize=lit(9), fontFamily=lit(FUENTE),
+                            showExpandCollapseButtons=lit(True)),
+        "values": props(fontColorPrimary=color(TEXTO), fontSize=lit(9), backColorPrimary=color(BLANCO),
+                        backColorSecondary=color("#F8FAFC")),
+        "subTotals": props(rowSubtotals=lit(True)),
+        "total": props(fontColor=color(TEXTO), fontFamily=lit(FUENTE_B), backColor=color("#EFF6FF")),
+    }
+    return o
+
+
+# ---------------------------------------------------------------------------
+# Página 3: Clientes y canales
+# ---------------------------------------------------------------------------
+def pagina_clientes():
+    p = Pagina("clientes", "Clientes y canales")
+    rectangulo(p, "fondo", RIEL, 0, ANCHO - RIEL, ALTO, FONDO)
+    riel(p, "clientes")
+    encabezado(p, "Quién compra, cómo paga y en qué momento del día y de la semana se concentran las ventas.")
+    fila_segmentadores(p)
+
+    y = 76
+    w = (XF - X0 - 3 * GAP) / 4
+    kpis = [("kpi_clientes", "Clientes Únicos", "Clientes únicos", AZUL, "Ninguna", 0),
+            ("kpi_recurrentes", "% Clientes Recurrentes", "Clientes que repiten compra", TURQUESA, "Ninguna", 1),
+            ("kpi_vxc", "Ventas por Cliente", "Venta por cliente (COP)", VIOLETA, "Millones", 2),
+            ("kpi_edad", "Edad Promedio Cliente", "Edad promedio", AMBAR, "Ninguna", 1)]
+    for i, (n, med, et, col, u, d) in enumerate(kpis):
+        tarjeta(p, n, X0 + i * (w + GAP), y, w, 84, med, et, acento=col, unidades=u, decimales=d)
+
+    y2 = y + 84 + GAP
+    h2 = 250
+    w_a = 400
+    p.agregar("barras_edad_genero", "clusteredColumnChart", X0, y2, w_a, h2,
+              query={"Category": [C("Clientes", "RangoEdad")], "Series": [C("Clientes", "Género")],
+                     "Y": [M("Ventas Netas")]},
+              objects={**ejes_estilo(valores=False), **leyenda(), **etiquetas(size=7),
+                       "valueAxis": props(show=lit(False))},
+              vco=contenedor("Ventas por rango de edad y género", subtitulo="Miles de millones de COP"))
+
+    w_b = XF - X0 - w_a - GAP
+    p.agregar("mapa_calor", "pivotTable", X0 + w_a + GAP, y2, w_b, h2 + GAP + (ALTO - y2 - h2 - GAP - 12),
+              query={"Rows": [C("Calendario", "DiaSemana")], "Columns": [C("Facturas", "HoraDia")],
+                     "Values": [M("Cantidad Facturas")]},
+              objects={**estilo_matriz(),
+                       "grid": props(gridVertical=lit(True), gridVerticalColor=color(BLANCO), gridHorizontal=lit(True),
+                                     gridHorizontalColor=color(BLANCO), rowPadding=lit(6), textSize=lit(8)),
+                       "values": [{"properties": {
+                           "backColor": {"solid": {"color": {"expr": {"FillRule": {
+                               "Input": {"Measure": {"Expression": {"SourceRef": {"Entity": "Medidas"}},
+                                                     "Property": "Cantidad Facturas"}},
+                               "FillRule": {"linearGradient2": {
+                                   "min": {"color": {"Literal": {"Value": "'#EFF6FF'"}}},
+                                   "max": {"color": {"Literal": {"Value": f"'{AZUL}'"}}},
+                                   "nullColoringStrategy": {"strategy": {"Literal": {"Value": "'asZero'"}}}}}}}}}},
+                           "fontColor": color(TEXTO)},
+                           "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}],
+                                        "metadata": "Medidas.Cantidad Facturas"}}],
+                       "subTotals": props(rowSubtotals=lit(False), columnSubtotals=lit(False))},
+              vco=contenedor("Mapa de calor: facturas por día y hora",
+                             subtitulo="Más oscuro = más ventas · hora del día en columnas (0 a 23)"))
+
+    y3 = y2 + h2 + GAP
+    h3 = ALTO - y3 - 12
+    p.agregar("dona_pago_cli", "donutChart", X0, y3, w_a, h3,
+              query={"Category": [C("Facturas", "MetodoPago")], "Y": [M("Cantidad Facturas")]},
+              objects={**leyenda(pos="Right"),
+                       "labels": props(show=lit(True), labelStyle=lit("Percent of total"), fontSize=lit(8)),
+                       "slices": props(innerRadiusRatio=lit(62))},
+              vco=contenedor("Facturas por método de pago"))
+    return p
+
+
+# ---------------------------------------------------------------------------
+# Página 4: Sucursales y vendedores
+# ---------------------------------------------------------------------------
+def pagina_sucursales():
+    p = Pagina("sucursales", "Sucursales y vendedores")
+    rectangulo(p, "fondo", RIEL, 0, ANCHO - RIEL, ALTO, FONDO)
+    riel(p, "sucursales")
+    encabezado(p, "Desempeño geográfico: ranking de sucursales, crecimiento interanual y productividad de vendedores.")
+    fila_segmentadores(p)
+
+    y = 76
+    w = (XF - X0 - 3 * GAP) / 4
+    kpis = [("kpi_suc_ventas", "Ventas Netas", "Ventas netas (COP)", AZUL, "MilesMillones", 1),
+            ("kpi_suc_yoy", "Variación Interanual %", "Variación vs. año anterior", VERDE, "Ninguna", 1),
+            ("kpi_vend", "Vendedores Activos", "Vendedores activos", TURQUESA, "Ninguna", 0),
+            ("kpi_vxv", "Ventas por Vendedor", "Venta por vendedor (COP)", VIOLETA, "MilesMillones", 2)]
+    for i, (n, med, et, col, u, d) in enumerate(kpis):
+        tarjeta(p, n, X0 + i * (w + GAP), y, w, 84, med, et, acento=col, unidades=u, decimales=d)
+
+    y2 = y + 84 + GAP
+    w_m = 560
+    h2 = 250
+    obj_m = estilo_matriz()
+    obj_m["values"] = [
+        {"properties": {"fontColorPrimary": color(TEXTO), "fontSize": lit(9), "backColorPrimary": color(BLANCO),
+                        "backColorSecondary": color("#F8FAFC")}},
+        {"properties": {"fontColor": color_medida("Color Variación")},
+         "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}],
+                      "metadata": "Medidas.Variación Interanual %"}},
+    ]
+    p.agregar("matriz_sucursales", "pivotTable", X0, y2, w_m, h2,
+              query={"Rows": [H("Sucursales", "Jerarquía Geográfica", "Ciudad"),
+                              H("Sucursales", "Jerarquía Geográfica", "Sucursal")],
+                     "Values": [M("Ventas Netas"), M("% Participación Ciudad"), M("Ranking Sucursal"),
+                                M("Ticket Promedio"), M("Variación Interanual %")]},
+              objects=obj_m, vco=contenedor("Ciudad y sucursal", subtitulo="Variación en verde si crece y en rojo si cae"),
+              orden=(M("Ventas Netas"), "Descending"))
+
+    p.agregar("linea_ciudades", "lineChart", X0 + w_m + GAP, y2, XF - X0 - w_m - GAP, h2,
+              query={"Category": [C("Calendario", "Anio")], "Series": [C("Sucursales", "Ciudad")],
+                     "Y": [M("Ventas Netas")]},
+              objects={**ejes_estilo(unidades=1000000000), **leyenda(),
+                       "lineStyles": props(strokeWidth=lit(3), showMarker=lit(True))},
+              vco=contenedor("Ventas netas por año y ciudad",
+                             subtitulo="2014 arranca en septiembre y 2025 termina el 3 de septiembre"))
+
+    y3 = y2 + h2 + GAP
+    h3 = ALTO - y3 - 12
+    p.agregar("barras_vendedores", "clusteredBarChart", X0, y3, XF - X0, h3,
+              query={"Category": [C("Vendedores", "NombreVendedor")], "Y": [M("Ventas Netas")]},
+              objects={**ejes_estilo(valores=False), **etiquetas(), **colores_serie(VIOLETA),
+                       "valueAxis": props(show=lit(False))},
+              vco=contenedor("Ranking de vendedores por venta neta", subtitulo="Miles de millones de COP · deslizá para ver los 30"),
+              orden=(M("Ventas Netas"), "Descending"))
+    return p
+
+
+# ---------------------------------------------------------------------------
+# Página 5: Margen y escenarios (parámetro de costo)
+# ---------------------------------------------------------------------------
+def pagina_margen():
+    p = Pagina("margen", "Margen y escenarios")
+    rectangulo(p, "fondo", RIEL, 0, ANCHO - RIEL, ALTO, FONDO)
+    riel(p, "margen")
+    encabezado(p, "El dataset no trae costos: el margen se mide contra el precio de lista y se simula con un costo supuesto.")
+    fila_segmentadores(p)
+
+    y = 76
+    w_s = 220
+    seg = {
+        "data": props(mode=lit("Basic")),
+        "header": props(show=lit(True), fontColor=color(TEXTO_2), textSize=lit(9)),
+        "items": props(fontColor=color(TEXTO), textSize=lit(10)),
+        "selection": props(singleSelect=lit(True), selectAllCheckboxEnabled=lit(False)),
+        "general": props(orientation=lit(1)),
+    }
+    p.agregar("seg_costo", "slicer", X0, y, w_s, 172, query={"Values": [C("Costo Estimado", "Costo Estimado")]},
+              objects=seg, vco=contenedor("Costo supuesto (% del precio de lista)", padding=6))
+
+    w = (XF - X0 - w_s - 4 * GAP) / 4
+    x = X0 + w_s + GAP
+    kpis = [("kpi_bruta", "Ventas Brutas", "Venta a precio de lista (COP)", "#64748B", "MilesMillones", 1),
+            ("kpi_desc_m", "Descuentos Otorgados", "Descuentos otorgados (COP)", ROJO, "MilesMillones", 2),
+            ("kpi_margen_sim", "Margen Bruto Simulado", "Margen bruto simulado (COP)", VERDE, "MilesMillones", 1),
+            ("kpi_margen_sim_pct", "Margen Bruto Simulado %", "Margen simulado sobre venta", TURQUESA, "Ninguna", 1)]
+    for i, (n, med, et, col, u, d) in enumerate(kpis):
+        tarjeta(p, n, x + i * (w + GAP), y, w, 80, med, et, acento=col, unidades=u, decimales=d)
+    kpis2 = [("kpi_pctdesc", "% Descuento", "Descuento sobre precio de lista", ROJO, "Ninguna", 2),
+             ("kpi_margen_desc", "Margen por Descuento %", "Margen por descuento", VERDE, "Ninguna", 2),
+             ("kpi_fact_desc", "% Facturas con Descuento", "Ventas con descuento", AMBAR, "Ninguna", 1),
+             ("kpi_costo", "Valor Costo Estimado", "Costo supuesto elegido", "#64748B", "Ninguna", 0)]
+    for i, (n, med, et, col, u, d) in enumerate(kpis2):
+        tarjeta(p, n, x + i * (w + GAP), y + 92, w, 80, med, et, acento=col, unidades=u, decimales=d)
+
+    y2 = y + 172 + GAP
+    h2 = ALTO - y2 - 12
+    w_a = 520
+    p.agregar("columnas_desc_anio", "lineClusteredColumnComboChart", X0, y2, w_a, h2,
+              query={"Category": [C("Calendario", "Anio")], "Y": [M("Descuentos Otorgados")],
+                     "Y2": [M("% Descuento")]},
+              objects={**ejes_estilo(unidades=1000000), **leyenda(),
+                       "dataPoint": [{"properties": {"fill": color(ROJO)},
+                                      "selector": {"metadata": "Medidas.Descuentos Otorgados"}},
+                                     {"properties": {"fill": color(NAVY)},
+                                      "selector": {"metadata": "Medidas.% Descuento"}}],
+                       "lineStyles": props(strokeWidth=lit(3), showMarker=lit(True))},
+              vco=contenedor("Descuentos por año", subtitulo="Barras: pesos descontados (millones) · Línea: % sobre precio de lista"))
+    p.agregar("barras_margen_cat", "clusteredBarChart", X0 + w_a + GAP, y2, XF - X0 - w_a - GAP, h2,
+              query={"Category": [C("Productos", "Categoria")],
+                     "Y": [M("Margen Bruto Simulado", "Costo Estimado"), M("Descuentos Otorgados")]},
+              objects={**ejes_estilo(valores=False), **leyenda(), **etiquetas(),
+                       "valueAxis": props(show=lit(False)),
+                       "dataPoint": [{"properties": {"fill": color(VERDE)},
+                                      "selector": {"metadata": "Costo Estimado.Margen Bruto Simulado"}},
+                                     {"properties": {"fill": color(ROJO)},
+                                      "selector": {"metadata": "Medidas.Descuentos Otorgados"}}]},
+              vco=contenedor("Margen simulado vs. descuentos por categoría",
+                             subtitulo="Miles de millones de COP · mové el costo supuesto para ver el escenario"),
+              orden=(M("Margen Bruto Simulado", "Costo Estimado"), "Descending"))
+    return p
+
+
+# ---------------------------------------------------------------------------
+# Página 6: Seguridad (RLS)
+# ---------------------------------------------------------------------------
+def pagina_rls():
+    p = Pagina("seguridad", "Seguridad (RLS)")
+    rectangulo(p, "fondo", RIEL, 0, ANCHO - RIEL, ALTO, FONDO)
+    riel(p, "seguridad")
+    encabezado(p, "Cada gerente ve solo lo que le corresponde. Probalo con Seguridad > Probar como rol en el modelo semántico.")
+
+    y = 76
+    w = (XF - X0 - 2 * GAP) / 3
+    tarjeta(p, "kpi_usuario", X0, y, w * 1.4, 84, "Usuario Actual", "Usuario conectado", acento=AZUL)
+    tarjeta(p, "kpi_rol", X0 + w * 1.4 + GAP, y, w * 0.9, 84, "Rol Usuario Actual", "Rol en la tabla Usuarios",
+            acento=VIOLETA)
+    tarjeta(p, "kpi_rls_ventas", X0 + w * 2.3 + 2 * GAP, y, XF - (X0 + w * 2.3 + 2 * GAP), 84, "Ventas Netas",
+            "Ventas visibles para este usuario (COP)", acento=TURQUESA, unidades="MilesMillones", decimales=1)
+
+    y2 = y + 84 + GAP
+    h2 = ALTO - y2 - 12
+    w_t = 520
+    p.agregar("tabla_visible", "pivotTable", X0, y2, w_t, h2,
+              query={"Rows": [H("Sucursales", "Jerarquía Geográfica", "Ciudad"),
+                              H("Sucursales", "Jerarquía Geográfica", "Sucursal")],
+                     "Values": [M("Ventas Netas"), M("Cantidad Facturas"), M("Vendedores Activos")]},
+              objects=estilo_matriz(), vco=contenedor("Datos visibles con el rol actual",
+                                                      subtitulo="Con Gerente Nacional se ven las 6 sucursales"))
+    texto(p, "explicacion_rls", X0 + w_t + GAP, y2, XF - X0 - w_t - GAP, h2, [
+        [("Cómo funciona la seguridad por filas", 12, TEXTO, True)],
+        [("", 6, TEXTO, False)],
+        [("Gerente Nacional: ", 9, TEXTO, True), ("ve toda la compañía (sin filtro).", 9, TEXTO_2, False)],
+        [("Gerente Regional: ", 9, TEXTO, True),
+         ("ve solo su ciudad. Regla sobre Ciudades: [CiudadID] IN CALCULATETABLE(VALUES(Usuarios[CiudadID]), "
+          "Usuarios[Email] = USERPRINCIPALNAME(), Usuarios[Rol] = \"Gerente Regional\").", 9, TEXTO_2, False)],
+        [("Gerente Sucursal: ", 9, TEXTO, True),
+         ("ve solo su sucursal. Regla sobre Sucursales con la misma lógica, usando Usuarios[SucursalID].", 9,
+          TEXTO_2, False)],
+        [("", 6, TEXTO, False)],
+        [("La tabla Usuarios (11 personas) está oculta y en los roles restringidos cada usuario solo ve su propia fila. "
+          "Para asignar personas reales a cada rol: Modelo semántico > Seguridad.", 9, TEXTO_2, False)],
+        [("", 6, TEXTO, False)],
+        [("Ejemplo: juliana.mejia@techcore.com.co (Gerente Sucursal, Bogotá #1) solo ve TechCore Bogotá #1; "
+          "andres.gomez@techcore.com.co (Gerente Regional, Bogotá) ve Bogotá #1 y #2.", 9, TEXTO_2, False)],
+    ], fondo=BLANCO)
+    return p
+
+
+# ---------------------------------------------------------------------------
+# Tema propio
+# ---------------------------------------------------------------------------
+TEMA = {
+    "name": "TechCore",
+    "dataColors": PALETA,
+    "foreground": TEXTO,
+    "foregroundNeutralSecondary": TEXTO_2,
+    "background": BLANCO,
+    "backgroundLight": FONDO,
+    "tableAccent": AZUL,
+    "good": VERDE,
+    "neutral": AMBAR,
+    "bad": ROJO,
+    "maximum": AZUL,
+    "center": "#93C5FD",
+    "minimum": "#EFF6FF",
+    "textClasses": {
+        "callout": {"fontSize": 22, "fontFace": FUENTE_B, "color": TEXTO},
+        "title": {"fontSize": 11, "fontFace": FUENTE_B, "color": TEXTO},
+        "header": {"fontSize": 10, "fontFace": FUENTE_B, "color": TEXTO},
+        "label": {"fontSize": 9, "fontFace": FUENTE, "color": TEXTO_2},
+    },
+    "visualStyles": {
+        "*": {"*": {
+            "background": [{"show": True, "color": {"solid": {"color": BLANCO}}, "transparency": 0}],
+            "border": [{"show": True, "color": {"solid": {"color": "#E2E8F0"}}, "radius": 10}],
+            "visualHeader": [{"show": False}],
+        }},
+        "page": {"*": {
+            "background": [{"color": {"solid": {"color": FONDO}}, "transparency": 0}],
+            "outspace": [{"color": {"solid": {"color": FONDO}}}],
+        }},
+    },
+}
+
+
+# ---------------------------------------------------------------------------
+# Escritura de archivos PBIR
+# ---------------------------------------------------------------------------
+def escribir(paginas):
+    if SALIDA.exists():
+        shutil.rmtree(SALIDA)
+    base = SALIDA / "definition"
+    (base / "pages").mkdir(parents=True)
+    (SALIDA / "StaticResources" / "RegisteredResources").mkdir(parents=True)
+    (SALIDA / "StaticResources" / "RegisteredResources" / "TechCoreTema.json").write_text(
+        json.dumps(TEMA, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    (base / "version.json").write_text(json.dumps({
+        "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/versionMetadata/1.0.0/schema.json",
+        "version": "2.0.0"}, indent=2), encoding="utf-8")
+    report = {
+        "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.5.0/schema.json",
+        "themeCollection": {
+            "baseTheme": {"name": "Fluent2-CY26SU12",
+                          "reportVersionAtImport": {"visual": "2.16.0", "report": "3.5.0", "page": "2.4.0"},
+                          "type": "SharedResources"},
+            "customTheme": {"name": "TechCoreTema.json",
+                            "reportVersionAtImport": {"visual": "2.16.0", "report": "3.5.0", "page": "2.4.0"},
+                            "type": "RegisteredResources"},
+        },
+        "objects": {"section": [{"properties": {"verticalAlignment": lit("Middle")}}],
+                    "outspacePane": [{"properties": {"expanded": lit(False)}}]},
+        "resourcePackages": [
+            {"name": "SharedResources", "type": "SharedResources",
+             "items": [{"name": "Fluent2-CY26SU12", "path": "BaseThemes/Fluent2-CY26SU12.json", "type": "BaseTheme"}]},
+            {"name": "RegisteredResources", "type": "RegisteredResources",
+             "items": [{"name": "TechCoreTema.json", "path": "TechCoreTema.json", "type": "CustomTheme"}]},
+        ],
+        "settings": {"useStylableVisualContainerHeader": True, "exportDataMode": "AllowSummarized",
+                     "defaultDrillFilterOtherVisuals": True, "allowChangeFilterTypes": True,
+                     "useEnhancedTooltips": True, "useDefaultAggregateDisplayName": True},
+    }
+    (base / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    (base / "pages" / "pages.json").write_text(json.dumps({
+        "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+        "pageOrder": [p.nombre for p in paginas], "activePageName": paginas[0].nombre}, indent=2), encoding="utf-8")
+    for p in paginas:
+        d = base / "pages" / p.nombre
+        (d / "visuals").mkdir(parents=True)
+        page = {"$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+                "name": p.nombre, "displayName": p.titulo, "displayOption": "FitToPage",
+                "height": p.alto, "width": p.ancho,
+                "objects": {"background": [{"properties": {"color": color(FONDO), "transparency": lit(0)}}],
+                            "outspace": [{"properties": {"color": color(FONDO)}}]}}
+        if p.oculta:
+            page["visibility"] = "HiddenInViewMode"
+        (d / "page.json").write_text(json.dumps(page, ensure_ascii=False, indent=2), encoding="utf-8")
+        for v in p.visuales:
+            vd = d / "visuals" / v["name"]
+            vd.mkdir()
+            (vd / "visual.json").write_text(json.dumps(v, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def paquete():
+    """Junta todas las partes en un único JSON {ruta: contenido} para publicarlas por la API."""
+    partes = {}
+    for f in sorted(SALIDA.rglob("*.json")):
+        partes[str(f.relative_to(SALIDA))] = f.read_text(encoding="utf-8")
+    (AQUI / "partes_informe.json").write_text(json.dumps(partes, ensure_ascii=False), encoding="utf-8")
+    return partes
+
+
+if __name__ == "__main__":
+    import sys
+    solo = sys.argv[1:]  # permite generar un subconjunto de páginas para pruebas
+    todas = {"resumen": pagina_resumen, "productos": pagina_productos, "clientes": pagina_clientes,
+             "sucursales": pagina_sucursales, "margen": pagina_margen, "seguridad": pagina_rls}
+    elegidas = [todas[k]() for k in (solo or todas)]
+    escribir(elegidas)
+    partes = paquete()
+    print(f"{len(partes)} partes, {sum(len(v) for v in partes.values()) / 1024:.0f} KB")

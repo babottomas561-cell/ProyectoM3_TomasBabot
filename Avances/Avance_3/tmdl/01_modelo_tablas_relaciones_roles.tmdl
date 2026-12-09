@@ -1,0 +1,1163 @@
+createOrReplace
+
+	table Calendario
+		lineageTag: cf2026a6-e455-46c5-986a-f3f2fe46ae56
+		dataCategory: Time
+
+		column Fecha
+			isKey
+			dataType: dateTime
+			formatString: dd/mm/yyyy
+			lineageTag: f88ef329-8ee4-4ecb-a0e9-c983338e1fb8
+			summarizeBy: none
+			sourceColumn: Fecha
+
+			variation Variation
+				isDefault
+				relationship: d8ceb809-55b0-4b5e-a58c-d6340a6ade7a
+				defaultHierarchy: LocalDateTable_8c3bcb6b-5aef-4a30-8044-26e62c7767e8.'Date Hierarchy'
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		column Anio
+			dataType: int64
+			formatString: 0
+			lineageTag: 4b11882c-84df-4a00-840c-ae4f15f50a2d
+			summarizeBy: none
+			sourceColumn: Anio
+
+			annotation SummarizationSetBy = Automatic
+
+		column Trimestre
+			dataType: string
+			lineageTag: 52395227-9d59-446f-9dc1-cf2ba921f224
+			summarizeBy: none
+			sourceColumn: Trimestre
+
+			annotation SummarizationSetBy = Automatic
+
+		column MesNumero
+			isHidden
+			dataType: int64
+			formatString: 0
+			lineageTag: fdf9dc24-1f07-433b-adb0-e46b45aec4cf
+			summarizeBy: none
+			sourceColumn: MesNumero
+
+			annotation SummarizationSetBy = Automatic
+
+		column Mes
+			sortByColumn: MesNumero
+			dataType: string
+			lineageTag: c5ce5613-3af4-490b-af5b-9c7e1a564235
+			summarizeBy: none
+			sourceColumn: Mes
+
+			annotation SummarizationSetBy = Automatic
+
+		column Dia
+			dataType: int64
+			formatString: 0
+			lineageTag: 83009912-7215-4f9a-9191-bcfc0ca64932
+			summarizeBy: none
+			sourceColumn: Dia
+
+			annotation SummarizationSetBy = Automatic
+
+		column DiaSemanaNumero
+			isHidden
+			dataType: int64
+			formatString: 0
+			lineageTag: 7dcb23cd-8c56-4c76-8d7a-082094fdc6a5
+			summarizeBy: none
+			sourceColumn: DiaSemanaNumero
+
+			annotation SummarizationSetBy = Automatic
+
+		column DiaSemana
+			sortByColumn: DiaSemanaNumero
+			dataType: string
+			lineageTag: bdb74ac9-407d-4b6a-9c96-ca611144d904
+			summarizeBy: none
+			sourceColumn: DiaSemana
+
+			annotation SummarizationSetBy = Automatic
+
+		column AnioMes
+			dataType: string
+			lineageTag: f949d9ca-cfde-4a74-ad27-1bd165da60af
+			summarizeBy: none
+			sourceColumn: AnioMes
+
+			annotation SummarizationSetBy = Automatic
+
+		hierarchy 'Jerarquía Fecha'
+			level 'Año'
+				column: Anio
+
+			level 'Trimestre'
+				column: Trimestre
+
+			level 'Mes'
+				column: Mes
+
+			level 'Día'
+				column: Dia
+
+
+		partition Calendario = m
+			mode: import
+			source =
+					// Calendario: hoja de modeloVentas.xlsx (Avance 2) con los tipos definidos a mano
+					let
+					    Origen = Excel.Workbook(Web.Contents("https://raw.githubusercontent.com/babottomas561-cell/ProyectoM3_TomasBabot/main/Avances/Avance_2/modeloVentas.xlsx"), null, true),
+					    Hoja = Origen{[Item = "Calendario", Kind = "Sheet"]}[Data],
+					    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars = true]),
+					    Tipos = Table.TransformColumnTypes(Encabezados, {
+					        {"Fecha", type date},
+					        {"Anio", Int64.Type},
+					        {"Trimestre", type text},
+					        {"MesNumero", Int64.Type},
+					        {"Mes", type text},
+					        {"Dia", Int64.Type},
+					        {"DiaSemanaNumero", Int64.Type},
+					        {"DiaSemana", type text},
+					        {"AnioMes", type text}}, "en-US")
+					in
+					    Tipos
+
+		annotation PBI_ResultType = Table
+
+	table Ciudades
+		lineageTag: 1d315a25-7101-4e3f-ab28-0fdd1d04e8b2
+
+		column CiudadID
+			isHidden
+			dataType: int64
+			formatString: 0
+			lineageTag: 2244e14d-7b61-4a20-a6b8-1f9679917793
+			summarizeBy: none
+			sourceColumn: CiudadID
+
+			annotation SummarizationSetBy = Automatic
+
+		column NombreCiudad
+			dataCategory: City
+			dataType: string
+			lineageTag: 9a66b3e2-38c0-4920-a0fe-075d4640a221
+			summarizeBy: none
+			sourceColumn: NombreCiudad
+
+			annotation SummarizationSetBy = Automatic
+
+		column Departamento
+			dataCategory: StateOrProvince
+			dataType: string
+			lineageTag: 23cbffc7-6dd0-4902-ad99-13284d10e899
+			summarizeBy: none
+			sourceColumn: Departamento
+
+			annotation SummarizationSetBy = Automatic
+
+		column Latitud
+			dataCategory: Latitude
+			dataType: double
+			lineageTag: 4d8d730f-6a86-40a3-8da2-a6d2204dee1b
+			summarizeBy: none
+			sourceColumn: Latitud
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column Longitud
+			dataCategory: Longitude
+			dataType: double
+			lineageTag: e9e60d89-c42c-4c53-8514-7cd7cf9a56da
+			summarizeBy: none
+			sourceColumn: Longitud
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column Pais
+			dataCategory: Country
+			dataType: string
+			lineageTag: b8d443bc-a366-4c81-9821-7169d765d889
+			summarizeBy: none
+			sourceColumn: Pais
+
+			annotation SummarizationSetBy = Automatic
+
+		partition Ciudades = m
+			mode: import
+			source =
+					// Ciudades: hoja de modeloVentas.xlsx (Avance 2) con los tipos definidos a mano
+					let
+					    Origen = Excel.Workbook(Web.Contents("https://raw.githubusercontent.com/babottomas561-cell/ProyectoM3_TomasBabot/main/Avances/Avance_2/modeloVentas.xlsx"), null, true),
+					    Hoja = Origen{[Item = "Ciudades", Kind = "Sheet"]}[Data],
+					    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars = true]),
+					    Tipos = Table.TransformColumnTypes(Encabezados, {
+					        {"CiudadID", Int64.Type},
+					        {"NombreCiudad", type text},
+					        {"Departamento", type text},
+					        {"Latitud", type number},
+					        {"Longitud", type number},
+					        {"Pais", type text}}, "en-US")
+					in
+					    Tipos
+
+		annotation PBI_ResultType = Table
+
+	table Clientes
+		lineageTag: 3889ebc6-046e-4345-ba57-b7e174aa9c08
+
+		column ClienteID
+			isHidden
+			dataType: int64
+			formatString: 0
+			lineageTag: 0b830b0f-bfd5-49c9-8dde-fa4e4a27ea9c
+			summarizeBy: none
+			sourceColumn: ClienteID
+
+			annotation SummarizationSetBy = Automatic
+
+		column Nombre
+			dataType: string
+			lineageTag: 9c8e6add-a333-43a1-bb77-d79ba806c253
+			summarizeBy: none
+			sourceColumn: Nombre
+
+			annotation SummarizationSetBy = Automatic
+
+		column Genero
+			dataType: string
+			lineageTag: 21e83461-dd1f-4335-a4fc-8674c2e0c5f8
+			summarizeBy: none
+			sourceColumn: Genero
+
+			annotation SummarizationSetBy = Automatic
+
+		column Edad
+			dataType: int64
+			formatString: 0
+			lineageTag: f12edac9-419d-4b4e-b2c2-6482d24a7ffd
+			summarizeBy: none
+			sourceColumn: Edad
+
+			annotation SummarizationSetBy = Automatic
+
+		column RangoEdad
+			dataType: string
+			lineageTag: 692d324f-3771-4a3e-9570-7b9272ace24d
+			summarizeBy: none
+			sourceColumn: RangoEdad
+
+			annotation SummarizationSetBy = Automatic
+
+		column Telefono
+			dataType: string
+			lineageTag: 8b69b043-19d8-458a-af78-e5cd2833b4c8
+			summarizeBy: none
+			sourceColumn: Telefono
+
+			annotation SummarizationSetBy = Automatic
+
+		column Email
+			dataType: string
+			lineageTag: 2db41868-6ff3-47e9-afe4-9450f9c79ce7
+			summarizeBy: none
+			sourceColumn: Email
+
+			annotation SummarizationSetBy = Automatic
+
+		column Direccion
+			dataType: string
+			lineageTag: 1796766d-98c3-4151-8823-87b2752908d2
+			summarizeBy: none
+			sourceColumn: Direccion
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Género' = IF(Clientes[Genero] = "F", "Femenino", "Masculino")
+			dataType: string
+			summarizeBy: none
+
+		partition Clientes = m
+			mode: import
+			source =
+					// Clientes: hoja de modeloVentas.xlsx (Avance 2) con los tipos definidos a mano
+					let
+					    Origen = Excel.Workbook(Web.Contents("https://raw.githubusercontent.com/babottomas561-cell/ProyectoM3_TomasBabot/main/Avances/Avance_2/modeloVentas.xlsx"), null, true),
+					    Hoja = Origen{[Item = "Clientes", Kind = "Sheet"]}[Data],
+					    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars = true]),
+					    Tipos = Table.TransformColumnTypes(Encabezados, {
+					        {"ClienteID", Int64.Type},
+					        {"Nombre", type text},
+					        {"Genero", type text},
+					        {"Edad", Int64.Type},
+					        {"RangoEdad", type text},
+					        {"Telefono", type text},
+					        {"Email", type text},
+					        {"Direccion", type text}}, "en-US")
+					in
+					    Tipos
+
+		annotation PBI_ResultType = Table
+
+	table DetalleFacturas
+		lineageTag: 8fb0e226-1e4e-4158-a059-b4a26fad8673
+
+		column DetalleID
+			isHidden
+			dataType: int64
+			formatString: 0
+			lineageTag: 0d6a6329-df71-4aed-b42d-135a85ccb42a
+			summarizeBy: count
+			sourceColumn: DetalleID
+
+			annotation SummarizationSetBy = Automatic
+
+		column FacturaID
+			isHidden
+			dataType: int64
+			formatString: 0
+			lineageTag: d9a1d63d-6a5e-4a24-a958-26b073e2e39a
+			summarizeBy: none
+			sourceColumn: FacturaID
+
+			annotation SummarizationSetBy = Automatic
+
+		column ProductoID
+			isHidden
+			dataType: int64
+			formatString: 0
+			lineageTag: b0e97289-b400-42f5-93e9-31f1116157be
+			summarizeBy: none
+			sourceColumn: ProductoID
+
+			annotation SummarizationSetBy = Automatic
+
+		column Linea
+			isHidden
+			dataType: int64
+			formatString: 0
+			lineageTag: 4f00991f-02d1-42f5-8a70-f51d94af1c4b
+			summarizeBy: none
+			sourceColumn: Linea
+
+			annotation SummarizationSetBy = Automatic
+
+		column Cantidad
+			isHidden
+			dataType: int64
+			formatString: 0
+			lineageTag: cac44eb5-9b80-4091-88c2-6046e482d7c5
+			summarizeBy: sum
+			sourceColumn: Cantidad
+
+			annotation SummarizationSetBy = Automatic
+
+		column PrecioUnitario
+			isHidden
+			dataType: decimal
+			formatString: #,0.###############\ "€";-#,0.###############\ "€";#,0.###############\ "€"
+			lineageTag: 24b29fa4-6943-49fc-a954-6141b6a709ef
+			summarizeBy: none
+			sourceColumn: PrecioUnitario
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"currencyCulture":"es"}
+
+		column Subtotal
+			isHidden
+			dataType: decimal
+			formatString: #,0.###############\ "€";-#,0.###############\ "€";#,0.###############\ "€"
+			lineageTag: 7e75cb0b-385d-4119-80b7-d7e4d55c386d
+			summarizeBy: sum
+			sourceColumn: Subtotal
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"currencyCulture":"es"}
+
+		column DescuentoPct
+			isHidden
+			dataType: double
+			lineageTag: 54dc7e3d-b67e-453a-9e87-017ba87e8761
+			summarizeBy: none
+			sourceColumn: DescuentoPct
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column MontoDescuento
+			isHidden
+			dataType: decimal
+			formatString: #,0.###############\ "€";-#,0.###############\ "€";#,0.###############\ "€"
+			lineageTag: 5eacc580-fead-43ab-9b19-6d9bef030314
+			summarizeBy: sum
+			sourceColumn: MontoDescuento
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"currencyCulture":"es"}
+
+		column TotalLinea
+			isHidden
+			dataType: decimal
+			formatString: #,0.###############\ "€";-#,0.###############\ "€";#,0.###############\ "€"
+			lineageTag: f59d2819-ec09-4329-b029-d74081b2d534
+			summarizeBy: sum
+			sourceColumn: TotalLinea
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"currencyCulture":"es"}
+
+		partition DetalleFacturas = m
+			mode: import
+			source =
+					// DetalleFacturas: hoja de modeloVentas.xlsx (Avance 2) con los tipos definidos a mano
+					let
+					    Origen = Excel.Workbook(Web.Contents("https://raw.githubusercontent.com/babottomas561-cell/ProyectoM3_TomasBabot/main/Avances/Avance_2/modeloVentas.xlsx"), null, true),
+					    Hoja = Origen{[Item = "DetalleFacturas", Kind = "Sheet"]}[Data],
+					    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars = true]),
+					    Tipos = Table.TransformColumnTypes(Encabezados, {
+					        {"DetalleID", Int64.Type},
+					        {"FacturaID", Int64.Type},
+					        {"ProductoID", Int64.Type},
+					        {"Linea", Int64.Type},
+					        {"Cantidad", Int64.Type},
+					        {"PrecioUnitario", Currency.Type},
+					        {"Subtotal", Currency.Type},
+					        {"DescuentoPct", Percentage.Type},
+					        {"MontoDescuento", Currency.Type},
+					        {"TotalLinea", Currency.Type}}, "en-US")
+					in
+					    Tipos
+
+		annotation PBI_ResultType = Table
+
+	table Facturas
+		lineageTag: 3e761b36-28de-4037-9c30-45a48267ae5f
+
+		column FacturaID
+			dataType: int64
+			formatString: 0
+			lineageTag: a260b722-7860-4151-8b73-e746d8926dd0
+			summarizeBy: none
+			sourceColumn: FacturaID
+
+			annotation SummarizationSetBy = Automatic
+
+		column Fecha
+			isHidden
+			dataType: dateTime
+			formatString: dd/mm/yyyy
+			lineageTag: d6f3a33e-1d61-4b68-bd29-3a4bc3357539
+			summarizeBy: none
+			sourceColumn: Fecha
+
+			variation Variation
+				isDefault
+				relationship: b7eb4f26-0134-4ed8-ad5d-17c32c1bef75
+				defaultHierarchy: LocalDateTable_b74ce3a7-9d03-4933-b803-2354122136ad.'Date Hierarchy'
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		column Hora
+			dataType: dateTime
+			formatString: Long Time
+			lineageTag: 267bd5b3-9387-42ba-a2f7-82f581155038
+			summarizeBy: none
+			sourceColumn: Hora
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Time
+
+		column SucursalID
+			isHidden
+			dataType: int64
+			formatString: 0
+			lineageTag: 0dca4f8f-166a-4098-9e1e-c3b95f4b640b
+			summarizeBy: none
+			sourceColumn: SucursalID
+
+			annotation SummarizationSetBy = Automatic
+
+		column ClienteID
+			isHidden
+			dataType: int64
+			formatString: 0
+			lineageTag: 20e4cf0a-cff6-4c6f-a333-9c248a0cb060
+			summarizeBy: none
+			sourceColumn: ClienteID
+
+			annotation SummarizationSetBy = Automatic
+
+		column VendedorID
+			isHidden
+			dataType: int64
+			formatString: 0
+			lineageTag: 4f3a3503-f306-40fa-8abf-c6e8fa5d1aee
+			summarizeBy: none
+			sourceColumn: VendedorID
+
+			annotation SummarizationSetBy = Automatic
+
+		column MetodoPago
+			dataType: string
+			lineageTag: 9e432232-e7e6-41a9-978a-3d5aabf4b540
+			summarizeBy: none
+			sourceColumn: MetodoPago
+
+			annotation SummarizationSetBy = Automatic
+
+		column DescuentoPct
+			dataType: double
+			lineageTag: e8f9e80c-4e7e-47eb-94fa-a4abe0d750de
+			summarizeBy: none
+			sourceColumn: DescuentoPct
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column VentaBruta
+			isHidden
+			dataType: decimal
+			formatString: #,0.###############\ "€";-#,0.###############\ "€";#,0.###############\ "€"
+			lineageTag: bad51475-ace0-4bcb-b829-b909cbb52993
+			summarizeBy: sum
+			sourceColumn: VentaBruta
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"currencyCulture":"es"}
+
+		column MontoDescuento
+			isHidden
+			dataType: decimal
+			formatString: #,0.###############\ "€";-#,0.###############\ "€";#,0.###############\ "€"
+			lineageTag: a94e12f0-a6c7-480d-94c1-f3feebc1cfc5
+			summarizeBy: sum
+			sourceColumn: MontoDescuento
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"currencyCulture":"es"}
+
+		column TotalVenta
+			isHidden
+			dataType: decimal
+			formatString: #,0.###############\ "€";-#,0.###############\ "€";#,0.###############\ "€"
+			lineageTag: abe86645-e245-40c1-ad26-2b8b485562f5
+			summarizeBy: sum
+			sourceColumn: TotalVenta
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"currencyCulture":"es"}
+
+		column HoraDia = HOUR(Facturas[Hora])
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+
+		partition Facturas = m
+			mode: import
+			source =
+					// Facturas: hoja de modeloVentas.xlsx (Avance 2) con los tipos definidos a mano
+					let
+					    Origen = Excel.Workbook(Web.Contents("https://raw.githubusercontent.com/babottomas561-cell/ProyectoM3_TomasBabot/main/Avances/Avance_2/modeloVentas.xlsx"), null, true),
+					    Hoja = Origen{[Item = "Facturas", Kind = "Sheet"]}[Data],
+					    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars = true]),
+					    Tipos = Table.TransformColumnTypes(Encabezados, {
+					        {"FacturaID", Int64.Type},
+					        {"Fecha", type date},
+					        {"Hora", type time},
+					        {"SucursalID", Int64.Type},
+					        {"ClienteID", Int64.Type},
+					        {"VendedorID", Int64.Type},
+					        {"MetodoPago", type text},
+					        {"DescuentoPct", Percentage.Type},
+					        {"VentaBruta", Currency.Type},
+					        {"MontoDescuento", Currency.Type},
+					        {"TotalVenta", Currency.Type}}, "en-US")
+					in
+					    Tipos
+
+		annotation PBI_ResultType = Table
+
+	table Productos
+		lineageTag: 2eb11703-ddff-408f-994e-b32ff2f04fe3
+
+		column ProductoID
+			isHidden
+			dataType: int64
+			formatString: 0
+			lineageTag: 30972954-112c-480c-85b4-0f31ad824c23
+			summarizeBy: none
+			sourceColumn: ProductoID
+
+			annotation SummarizationSetBy = Automatic
+
+		column Nombre
+			dataType: string
+			lineageTag: 1fbec05a-896e-4446-a3c7-b35cde2f24e2
+			summarizeBy: none
+			sourceColumn: Nombre
+
+			annotation SummarizationSetBy = Automatic
+
+		column Marca
+			dataType: string
+			lineageTag: 07607b10-c721-4fc4-88ee-c9b28b6e7c81
+			summarizeBy: none
+			sourceColumn: Marca
+
+			annotation SummarizationSetBy = Automatic
+
+		column Precio
+			dataType: decimal
+			formatString: #,0.###############\ "€";-#,0.###############\ "€";#,0.###############\ "€"
+			lineageTag: 58d0737b-c21f-4ad6-b256-761e21e20d4e
+			summarizeBy: none
+			sourceColumn: Precio
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"currencyCulture":"es"}
+
+		column Categoria
+			dataType: string
+			lineageTag: b4d3d726-81be-4f53-a974-04e23f2ed107
+			summarizeBy: none
+			sourceColumn: Categoria
+
+			annotation SummarizationSetBy = Automatic
+
+		column Gama
+			dataType: string
+			lineageTag: 1eb91acb-953f-41d1-bd35-da7959342d73
+			summarizeBy: none
+			sourceColumn: Gama
+
+			annotation SummarizationSetBy = Automatic
+
+		hierarchy 'Jerarquía Producto'
+			level 'Categoría'
+				column: Categoria
+
+			level 'Marca'
+				column: Marca
+
+			level 'Producto'
+				column: Nombre
+
+
+		partition Productos = m
+			mode: import
+			source =
+					// Productos: hoja de modeloVentas.xlsx (Avance 2) con los tipos definidos a mano
+					let
+					    Origen = Excel.Workbook(Web.Contents("https://raw.githubusercontent.com/babottomas561-cell/ProyectoM3_TomasBabot/main/Avances/Avance_2/modeloVentas.xlsx"), null, true),
+					    Hoja = Origen{[Item = "Productos", Kind = "Sheet"]}[Data],
+					    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars = true]),
+					    Tipos = Table.TransformColumnTypes(Encabezados, {
+					        {"ProductoID", Int64.Type},
+					        {"Nombre", type text},
+					        {"Marca", type text},
+					        {"Precio", Currency.Type},
+					        {"Categoria", type text},
+					        {"Gama", type text}}, "en-US")
+					in
+					    Tipos
+
+		annotation PBI_ResultType = Table
+
+	table Sucursales
+		lineageTag: 2ba2dfc7-90ad-4cb7-af9c-77b7938d1dd7
+
+		column SucursalID
+			isHidden
+			dataType: int64
+			formatString: 0
+			lineageTag: f687323d-19d5-4a0d-9129-6d58d57c07f4
+			summarizeBy: none
+			sourceColumn: SucursalID
+
+			annotation SummarizationSetBy = Automatic
+
+		column NombreSucursal
+			dataType: string
+			lineageTag: 4bb2f69e-fe52-400f-b7ca-6d632675ae65
+			summarizeBy: none
+			sourceColumn: NombreSucursal
+
+			annotation SummarizationSetBy = Automatic
+
+		column CiudadID
+			isHidden
+			dataType: int64
+			formatString: 0
+			lineageTag: 278c93cd-3524-402b-a02f-7210f5dc4171
+			summarizeBy: none
+			sourceColumn: CiudadID
+
+			annotation SummarizationSetBy = Automatic
+
+		column Ciudad = RELATED(Ciudades[NombreCiudad])
+			dataType: string
+			summarizeBy: none
+			dataCategory: City
+
+		hierarchy 'Jerarquía Geográfica'
+			level 'Ciudad'
+				column: Ciudad
+
+			level 'Sucursal'
+				column: NombreSucursal
+
+
+		partition Sucursales = m
+			mode: import
+			source =
+					// Sucursales: hoja de modeloVentas.xlsx (Avance 2) con los tipos definidos a mano
+					let
+					    Origen = Excel.Workbook(Web.Contents("https://raw.githubusercontent.com/babottomas561-cell/ProyectoM3_TomasBabot/main/Avances/Avance_2/modeloVentas.xlsx"), null, true),
+					    Hoja = Origen{[Item = "Sucursales", Kind = "Sheet"]}[Data],
+					    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars = true]),
+					    Tipos = Table.TransformColumnTypes(Encabezados, {
+					        {"SucursalID", Int64.Type},
+					        {"NombreSucursal", type text},
+					        {"CiudadID", Int64.Type}}, "en-US")
+					in
+					    Tipos
+
+		annotation PBI_ResultType = Table
+
+	table Usuarios
+		lineageTag: 25715319-7c09-4158-ae3b-84dfd54fcff1
+		isHidden
+
+		column UsuarioID
+			dataType: int64
+			formatString: 0
+			lineageTag: 2c6bd15c-dc2d-444e-b212-b1589f9986f4
+			summarizeBy: none
+			sourceColumn: UsuarioID
+
+			annotation SummarizationSetBy = Automatic
+
+		column Rol
+			dataType: string
+			lineageTag: 930db5df-b4d7-41e0-81bf-e1607c3c8475
+			summarizeBy: none
+			sourceColumn: Rol
+
+			annotation SummarizationSetBy = Automatic
+
+		column NombreUsuario
+			dataType: string
+			lineageTag: d0954bae-f0f1-4e3f-9d64-0804ceb13dea
+			summarizeBy: none
+			sourceColumn: NombreUsuario
+
+			annotation SummarizationSetBy = Automatic
+
+		column Email
+			dataType: string
+			lineageTag: 39c7cc1e-5f1b-4212-836d-8bf3ebb4a231
+			summarizeBy: none
+			sourceColumn: Email
+
+			annotation SummarizationSetBy = Automatic
+
+		column CiudadID
+			dataType: int64
+			formatString: 0
+			lineageTag: 61a4aa87-ce4c-4126-8e90-b3827ba403a3
+			summarizeBy: none
+			sourceColumn: CiudadID
+
+			annotation SummarizationSetBy = Automatic
+
+		column SucursalID
+			dataType: int64
+			formatString: 0
+			lineageTag: a00d0629-6ef9-4178-b831-f27c34866f30
+			summarizeBy: none
+			sourceColumn: SucursalID
+
+			annotation SummarizationSetBy = Automatic
+
+		partition Usuarios = m
+			mode: import
+			source =
+					// Usuarios: hoja de modeloVentas.xlsx (Avance 2) con los tipos definidos a mano
+					let
+					    Origen = Excel.Workbook(Web.Contents("https://raw.githubusercontent.com/babottomas561-cell/ProyectoM3_TomasBabot/main/Avances/Avance_2/modeloVentas.xlsx"), null, true),
+					    Hoja = Origen{[Item = "Usuarios", Kind = "Sheet"]}[Data],
+					    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars = true]),
+					    Tipos = Table.TransformColumnTypes(Encabezados, {
+					        {"UsuarioID", Int64.Type},
+					        {"Rol", type text},
+					        {"NombreUsuario", type text},
+					        {"Email", type text},
+					        {"CiudadID", Int64.Type},
+					        {"SucursalID", Int64.Type}}, "en-US")
+					in
+					    Tipos
+
+		annotation PBI_ResultType = Table
+
+	table Vendedores
+		lineageTag: b980b366-3790-497b-8568-3a14262e7e05
+
+		column VendedorID
+			isHidden
+			dataType: int64
+			formatString: 0
+			lineageTag: 808c8e98-8a75-4277-ba8c-f729aaddc3e0
+			summarizeBy: count
+			sourceColumn: VendedorID
+
+			annotation SummarizationSetBy = Automatic
+
+		column NombreVendedor
+			dataType: string
+			lineageTag: 7b16eee0-a672-4fb1-a40a-7e29314cb9cf
+			summarizeBy: none
+			sourceColumn: NombreVendedor
+
+			annotation SummarizationSetBy = Automatic
+
+		column SucursalID
+			isHidden
+			dataType: int64
+			formatString: 0
+			lineageTag: 73a5c7e9-6b04-416e-a4c7-7dc9b348ffd1
+			summarizeBy: none
+			sourceColumn: SucursalID
+
+			annotation SummarizationSetBy = Automatic
+
+		partition Vendedores = m
+			mode: import
+			source =
+					// Vendedores: hoja de modeloVentas.xlsx (Avance 2) con los tipos definidos a mano
+					let
+					    Origen = Excel.Workbook(Web.Contents("https://raw.githubusercontent.com/babottomas561-cell/ProyectoM3_TomasBabot/main/Avances/Avance_2/modeloVentas.xlsx"), null, true),
+					    Hoja = Origen{[Item = "Vendedores", Kind = "Sheet"]}[Data],
+					    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars = true]),
+					    Tipos = Table.TransformColumnTypes(Encabezados, {
+					        {"VendedorID", Int64.Type},
+					        {"NombreVendedor", type text},
+					        {"SucursalID", Int64.Type}}, "en-US")
+					in
+					    Tipos
+
+		annotation PBI_ResultType = Table
+
+	/// Tabla vacía que solo agrupa las medidas DAX del informe
+	table Medidas
+
+		/// Venta neta en pesos colombianos (después de descuentos). Se calcula sobre el detalle para que responda a filtros de producto.
+		measure 'Ventas Netas' = SUM(DetalleFacturas[TotalLinea])
+			formatString: \$ #,0
+			displayFolder: 1. Ventas
+
+		/// Venta a precio de lista, antes de descuentos.
+		measure 'Ventas Brutas' = SUM(DetalleFacturas[Subtotal])
+			formatString: \$ #,0
+			displayFolder: 1. Ventas
+
+		/// Pesos que se dejaron de cobrar por descuentos.
+		measure 'Descuentos Otorgados' = SUM(DetalleFacturas[MontoDescuento])
+			formatString: \$ #,0
+			displayFolder: 1. Ventas
+
+		/// Número de ventas (facturas) distintas.
+		measure 'Cantidad Facturas' = DISTINCTCOUNT(DetalleFacturas[FacturaID])
+			formatString: #,0
+			displayFolder: 1. Ventas
+
+		/// Venta neta promedio por factura.
+		measure 'Ticket Promedio' = DIVIDE([Ventas Netas], [Cantidad Facturas])
+			formatString: \$ #,0
+			displayFolder: 1. Ventas
+
+		/// Cantidad de computadores vendidos.
+		measure 'Unidades Vendidas' = SUM(DetalleFacturas[Cantidad])
+			formatString: #,0
+			displayFolder: 1. Ventas
+
+		/// Unidades promedio por venta.
+		measure 'Unidades por Factura' = DIVIDE([Unidades Vendidas], [Cantidad Facturas])
+			formatString: 0.00
+			displayFolder: 1. Ventas
+
+		/// Venta neta dividida por unidades: precio efectivo promedio.
+		measure 'Precio Promedio por Unidad' = DIVIDE([Ventas Netas], [Unidades Vendidas])
+			formatString: \$ #,0
+			displayFolder: 1. Ventas
+
+		/// Peso de los descuentos sobre la venta bruta.
+		measure '% Descuento' = DIVIDE([Descuentos Otorgados], [Ventas Brutas])
+			formatString: 0.00%
+			displayFolder: 2. Margen y descuentos
+
+		/// Porcentaje del precio de lista que efectivamente se cobra (1 - % descuento). El dataset no trae costos, por eso el margen se mide contra el precio de lista.
+		measure 'Margen por Descuento %' = DIVIDE([Ventas Netas], [Ventas Brutas])
+			formatString: 0.00%
+			displayFolder: 2. Margen y descuentos
+
+		/// Ventas que tuvieron algún descuento.
+		measure 'Facturas con Descuento' = CALCULATE(DISTINCTCOUNT(Facturas[FacturaID]), DetalleFacturas, Facturas[DescuentoPct] > 0)
+			formatString: #,0
+			displayFolder: 2. Margen y descuentos
+
+		/// Proporción de ventas con descuento.
+		measure '% Facturas con Descuento' = DIVIDE([Facturas con Descuento], [Cantidad Facturas])
+			formatString: 0.0%
+			displayFolder: 2. Margen y descuentos
+
+		/// Peso del elemento sobre el total visible con los filtros actuales.
+		measure '% Participación' = DIVIDE([Ventas Netas], CALCULATE([Ventas Netas], ALLSELECTED()))
+			formatString: 0.0%
+			displayFolder: 3. Participación y ranking
+
+		/// Peso de la ciudad o sucursal sobre la venta total de la compañía (respeta el resto de los filtros).
+		measure '% Participación Ciudad' = DIVIDE([Ventas Netas], CALCULATE([Ventas Netas], REMOVEFILTERS(Ciudades), REMOVEFILTERS(Sucursales)))
+			formatString: 0.0%
+			displayFolder: 3. Participación y ranking
+
+		/// Peso de la categoría, marca o producto sobre la venta de todos los productos.
+		measure '% Participación Categoría' = DIVIDE([Ventas Netas], CALCULATE([Ventas Netas], REMOVEFILTERS(Productos)))
+			formatString: 0.0%
+			displayFolder: 3. Participación y ranking
+
+		/// Posición de la marca por venta neta.
+		measure 'Ranking Marca' = IF(ISINSCOPE(Productos[Marca]) && NOT ISBLANK([Ventas Netas]), RANKX(ALLSELECTED(Productos[Marca]), [Ventas Netas], , DESC, Dense))
+			formatString: 0
+			displayFolder: 3. Participación y ranking
+
+		/// Posición del producto por venta neta.
+		measure 'Ranking Producto' = IF(ISINSCOPE(Productos[Nombre]) && NOT ISBLANK([Ventas Netas]), RANKX(ALLSELECTED(Productos), [Ventas Netas], , DESC, Dense))
+			formatString: 0
+			displayFolder: 3. Participación y ranking
+
+		/// Posición de la sucursal por venta neta a nivel nacional (no dentro de su ciudad).
+		measure 'Ranking Sucursal' = IF(ISINSCOPE(Sucursales[NombreSucursal]) && NOT ISBLANK([Ventas Netas]), RANKX(ALLSELECTED(Sucursales), [Ventas Netas], , DESC, Dense))
+			formatString: 0
+			displayFolder: 3. Participación y ranking
+
+		/// Venta acumulada de los productos ordenados de mayor a menor (análisis 80/20).
+		measure '% Acumulado Pareto' = ```
+			VAR VentaProducto = [Ventas Netas]
+			VAR Total = CALCULATE([Ventas Netas], ALLSELECTED(Productos[Nombre]))
+			VAR Acumulado =
+			    SUMX(
+			        FILTER(ALLSELECTED(Productos[Nombre]), [Ventas Netas] >= VentaProducto),
+			        [Ventas Netas]
+			    )
+			RETURN IF(ISINSCOPE(Productos[Nombre]), DIVIDE(Acumulado, Total))
+				```
+			formatString: 0.0%
+			displayFolder: 3. Participación y ranking
+
+		/// Venta neta del mismo período del año anterior.
+		measure 'Ventas Año Anterior' = CALCULATE([Ventas Netas], SAMEPERIODLASTYEAR(Calendario[Fecha]))
+			formatString: \$ #,0
+			displayFolder: 4. Tiempo
+
+		/// Crecimiento contra el mismo período del año anterior. Solo se calcula si el período anterior está completo dentro de los datos (evita comparar 2015 contra 2014, que arranca en septiembre). 2025 llega hasta el 3 de septiembre y se compara contra el mismo tramo de 2024.
+		measure 'Variación Interanual %' = ```
+			VAR PrimerDiaConDatos = CALCULATE(MIN(Calendario[Fecha]), ALL(Calendario))
+			VAR InicioPeriodoAnterior = EDATE(MIN(Calendario[Fecha]), -12)
+			RETURN
+			    IF(
+			        InicioPeriodoAnterior >= PrimerDiaConDatos && NOT ISBLANK([Ventas Año Anterior]),
+			        DIVIDE([Ventas Netas] - [Ventas Año Anterior], [Ventas Año Anterior])
+			    )
+				```
+			formatString: +0.0%;-0.0%;0.0%
+			displayFolder: 4. Tiempo
+
+		/// Color para formato condicional: rojo si cae, verde si crece.
+		measure 'Color Variación' = IF([Variación Interanual %] < 0, "#D64550", "#1A7F5A")
+			displayFolder: 4. Tiempo
+
+		/// Venta neta acumulada desde el 1 de enero (YTD).
+		measure 'Ventas Acumuladas Año' = TOTALYTD([Ventas Netas], Calendario[Fecha])
+			formatString: \$ #,0
+			displayFolder: 4. Tiempo
+
+		/// Venta neta del mes anterior.
+		measure 'Ventas Mes Anterior' = CALCULATE([Ventas Netas], DATEADD(Calendario[Fecha], -1, MONTH))
+			formatString: \$ #,0
+			displayFolder: 4. Tiempo
+
+		/// Crecimiento contra el mes anterior.
+		measure 'Variación Mensual %' = DIVIDE([Ventas Netas] - [Ventas Mes Anterior], [Ventas Mes Anterior])
+			formatString: +0.0%;-0.0%;0.0%
+			displayFolder: 4. Tiempo
+
+		/// Promedio de venta neta por mes en el período filtrado.
+		measure 'Venta Promedio Mensual' = AVERAGEX(VALUES(Calendario[AnioMes]), [Ventas Netas])
+			formatString: \$ #,0
+			displayFolder: 4. Tiempo
+
+		/// Clientes distintos que compraron en el período.
+		measure 'Clientes Únicos' = CALCULATE(DISTINCTCOUNT(Facturas[ClienteID]), DetalleFacturas)
+			formatString: #,0
+			displayFolder: 5. Clientes
+
+		/// Venta neta promedio por cliente.
+		measure 'Ventas por Cliente' = DIVIDE([Ventas Netas], [Clientes Únicos])
+			formatString: \$ #,0
+			displayFolder: 5. Clientes
+
+		/// Clientes con más de una compra en el período.
+		measure 'Clientes Recurrentes' = ```
+			COUNTROWS(
+			    FILTER(
+			        CALCULATETABLE(VALUES(Facturas[ClienteID]), DetalleFacturas),
+			        CALCULATE(DISTINCTCOUNT(DetalleFacturas[FacturaID])) > 1
+			    )
+			)
+				```
+			formatString: #,0
+			displayFolder: 5. Clientes
+
+		/// Proporción de clientes que repiten compra.
+		measure '% Clientes Recurrentes' = DIVIDE([Clientes Recurrentes], [Clientes Únicos])
+			formatString: 0.0%
+			displayFolder: 5. Clientes
+
+		/// Edad promedio de los clientes que compraron.
+		measure 'Edad Promedio Cliente' = CALCULATE(AVERAGE(Clientes[Edad]), DetalleFacturas)
+			formatString: 0.0
+			displayFolder: 5. Clientes
+
+		/// Vendedores con al menos una venta.
+		measure 'Vendedores Activos' = CALCULATE(DISTINCTCOUNT(Facturas[VendedorID]), DetalleFacturas)
+			formatString: #,0
+			displayFolder: 6. Vendedores
+
+		/// Venta neta promedio por vendedor.
+		measure 'Ventas por Vendedor' = DIVIDE([Ventas Netas], [Vendedores Activos])
+			formatString: \$ #,0
+			displayFolder: 6. Vendedores
+
+		/// Título que cambia según la ciudad y el período filtrados.
+		measure 'Título Dashboard' = ```
+			VAR Lugar =
+			    IF(
+			        ISFILTERED(Ciudades[NombreCiudad]) || ISFILTERED(Sucursales[NombreSucursal]),
+			        CONCATENATEX(VALUES(Sucursales[Ciudad]), Sucursales[Ciudad], ", "),
+			        "Todas las ciudades"
+			    )
+			VAR Desde = YEAR(MIN(Calendario[Fecha]))
+			VAR Hasta = YEAR(MAX(Calendario[Fecha]))
+			RETURN "Ventas TechCore · " & Lugar & " · " & Desde & IF(Desde <> Hasta, " a " & Hasta)
+				```
+			displayFolder: 7. Textos
+
+		/// Correo de quien está viendo el informe (sirve para validar RLS).
+		measure 'Usuario Actual' = USERPRINCIPALNAME()
+			displayFolder: 7. Textos
+
+		/// Rol de la tabla Usuarios que corresponde al usuario actual.
+		measure 'Rol Usuario Actual' = ```
+			VAR R = MAXX(FILTER(ALL(Usuarios), Usuarios[Email] = USERPRINCIPALNAME()), Usuarios[Rol])
+			RETURN COALESCE(R, "Sin rol en la tabla Usuarios")
+				```
+			displayFolder: 7. Textos
+
+		column Value
+			isHidden
+			summarizeBy: none
+			isNameInferred
+			sourceColumn: [Value]
+
+		partition Medidas = calculated
+			mode: import
+			source = {BLANK()}
+
+	relationship AutoDetected_5d4e0806-d3f4-4083-b55c-a799cf4a8dd3
+		fromColumn: Sucursales.CiudadID
+		toColumn: Ciudades.CiudadID
+
+	relationship AutoDetected_f92c9b8c-ac58-4736-970f-1df575459d0f
+		fromColumn: Usuarios.CiudadID
+		toColumn: Ciudades.CiudadID
+
+	relationship AutoDetected_2dd1aae4-cc61-4ce1-9d35-eac27bc144fe
+		isActive: false
+		fromColumn: Vendedores.SucursalID
+		toColumn: Sucursales.SucursalID
+
+	relationship AutoDetected_59673947-c2f7-4354-b261-b6d693a61b7b
+		fromColumn: Facturas.SucursalID
+		toColumn: Sucursales.SucursalID
+
+	relationship AutoDetected_d15cdf7f-1bd9-4b55-b39e-9494b2063683
+		isActive: false
+		fromColumn: Usuarios.SucursalID
+		toColumn: Sucursales.SucursalID
+
+	relationship AutoDetected_82183650-81bd-435b-8bd0-eb404f690820
+		fromColumn: Facturas.VendedorID
+		toColumn: Vendedores.VendedorID
+
+	relationship AutoDetected_0243efa4-7bab-4df8-af9a-1cbbcb2a4456
+		fromColumn: Facturas.ClienteID
+		toColumn: Clientes.ClienteID
+
+	relationship AutoDetected_54ec66ba-a4ee-45bc-8c30-cbca3d00dc9a
+		fromColumn: DetalleFacturas.ProductoID
+		toColumn: Productos.ProductoID
+
+	relationship AutoDetected_429f4868-2427-4916-9e32-d8aba5761cd2
+		fromColumn: DetalleFacturas.FacturaID
+		toColumn: Facturas.FacturaID
+
+	relationship Facturas_Fecha_Calendario
+		fromColumn: Facturas.Fecha
+		toColumn: Calendario.Fecha
+
+
+	/// Ve toda la compañía
+	role 'Gerente Nacional'
+		modelPermission: read
+
+	/// Ve solo la ciudad que tiene asignada en la tabla Usuarios
+	role 'Gerente Regional'
+		modelPermission: read
+
+		tablePermission Ciudades = [CiudadID] IN CALCULATETABLE(VALUES(Usuarios[CiudadID]), Usuarios[Email] = USERPRINCIPALNAME(), Usuarios[Rol] = "Gerente Regional")
+
+		tablePermission Vendedores = [SucursalID] IN CALCULATETABLE(VALUES(Sucursales[SucursalID]), Sucursales[CiudadID] IN CALCULATETABLE(VALUES(Usuarios[CiudadID]), Usuarios[Email] = USERPRINCIPALNAME(), Usuarios[Rol] = "Gerente Regional"))
+
+		tablePermission Usuarios = [Email] = USERPRINCIPALNAME()
+
+	/// Ve solo la sucursal que tiene asignada en la tabla Usuarios
+	role 'Gerente Sucursal'
+		modelPermission: read
+
+		tablePermission Sucursales = [SucursalID] IN CALCULATETABLE(VALUES(Usuarios[SucursalID]), Usuarios[Email] = USERPRINCIPALNAME(), Usuarios[Rol] = "Gerente Sucursal")
+
+		tablePermission Vendedores = [SucursalID] IN CALCULATETABLE(VALUES(Usuarios[SucursalID]), Usuarios[Email] = USERPRINCIPALNAME(), Usuarios[Rol] = "Gerente Sucursal")
+
+		tablePermission Usuarios = [Email] = USERPRINCIPALNAME()

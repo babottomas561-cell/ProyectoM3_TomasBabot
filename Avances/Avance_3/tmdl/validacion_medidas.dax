@@ -1,0 +1,43 @@
+// Validación de las medidas principales contra los totales del Avance 2
+// Esperado: venta neta 456.491.670.000 · venta bruta 468.029.900.000 · 30.000 facturas · 90.012 unidades
+EVALUATE
+ROW(
+    "Ventas Netas", [Ventas Netas],
+    "Ventas Brutas", [Ventas Brutas],
+    "Facturas", [Cantidad Facturas],
+    "Unidades", [Unidades Vendidas],
+    "Ticket", [Ticket Promedio],
+    "Pct Descuento", [% Descuento],
+    "Margen Desc", [Margen por Descuento %],
+    "Clientes", [Clientes Únicos],
+    "Recurrentes", [% Clientes Recurrentes],
+    "Margen Simulado", [Margen Bruto Simulado %],
+    "Costo", [Valor Costo Estimado]
+)
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Calendario[Anio],
+    "Ventas", [Ventas Netas],
+    "AA", [Ventas Año Anterior],
+    "YoY", [Variación Interanual %],
+    "Facturas", [Cantidad Facturas]
+)
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Sucursales[Ciudad],
+    Sucursales[NombreSucursal],
+    "Ventas", [Ventas Netas],
+    "Part", [% Participación Ciudad],
+    "Rank", [Ranking Sucursal]
+)
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    Productos[Marca],
+    "Ventas", [Ventas Netas],
+    "Part", [% Participación Categoría],
+    "Rank", [Ranking Marca]
+)
+ORDER BY [Ventas] DESC

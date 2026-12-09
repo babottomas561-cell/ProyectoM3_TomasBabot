@@ -1,0 +1,33 @@
+createOrReplace
+
+	/// Parámetro de hipótesis: costo del producto como % del precio de lista (dato no disponible en las ventas)
+	table 'Costo Estimado'
+
+		column 'Costo Estimado'
+			formatString: 0%
+			summarizeBy: none
+			sourceColumn: [Value]
+
+			extendedProperty ParameterMetadata =
+					{
+					  "version": 0
+					}
+
+		/// Costo elegido en el segmentador (75 % si no se elige ninguno)
+		measure 'Valor Costo Estimado' = SELECTEDVALUE('Costo Estimado'[Costo Estimado], 0.75)
+			formatString: 0%
+			displayFolder: 2. Margen y descuentos
+
+		/// Margen simulado: venta neta menos el costo supuesto sobre el precio de lista
+		measure 'Margen Bruto Simulado' = [Ventas Netas] - [Ventas Brutas] * [Valor Costo Estimado]
+			formatString: \$ #,0
+			displayFolder: 2. Margen y descuentos
+
+		/// Margen simulado sobre la venta neta
+		measure 'Margen Bruto Simulado %' = DIVIDE([Margen Bruto Simulado], [Ventas Netas])
+			formatString: 0.0%
+			displayFolder: 2. Margen y descuentos
+
+		partition 'Costo Estimado' = calculated
+			mode: import
+			source = GENERATESERIES(0.50, 0.90, 0.05)
