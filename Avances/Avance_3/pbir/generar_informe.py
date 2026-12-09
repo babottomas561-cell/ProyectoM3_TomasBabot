@@ -185,8 +185,9 @@ def con_tooltip(vco, pagina="tooltip_detalle"):
 def boton_volver(p, x, y, w, h):
     sel = {"id": "default"}
     objs = {
-        "text": [{"properties": {"show": lit(True), "text": lit("Volver"), "fontColor": color(BLANCO),
-                                 "fontSize": lit(9), "fontFamily": lit(FUENTE_B)}, "selector": sel}],
+        "text": [{"properties": {"show": lit(True), "text": lit("← Volver"), "fontColor": color(BLANCO),
+                                 "fontSize": lit(9), "fontFamily": lit(FUENTE_B), "horizontalAlignment": lit("center"),
+                                 "verticalAlignment": lit("middle")}, "selector": sel}],
         "fill": [{"properties": {"show": lit(True), "fillColor": color(AZUL), "transparency": lit(0)}, "selector": sel}],
         "outline": [{"properties": {"show": lit(False)}, "selector": sel}],
         "icon": [{"properties": {"show": lit(False)}, "selector": sel}],
@@ -891,13 +892,13 @@ def pagina_ficha():
     vco = {"background": props(show=lit(False)), "border": props(show=lit(False)),
            "dropShadow": props(show=lit(False)), "title": props(show=lit(False)),
            "visualHeader": props(show=lit(False))}
-    p.agregar("nombre_sucursal", "card", X0 + 110, 8, 520, 40, query={"Values": [C("Sucursales", "NombreSucursal")]},
+    p.agregar("nombre_sucursal", "card", X0 + 110, 0, 560, 50, query={"Values": [C("Sucursales", "NombreSucursal")]},
               objects=objs, vco=vco)
     pr = p.visuales[-1]["visual"]["query"]["queryState"]["Values"]["projections"][0]
     pr["field"] = {"Aggregation": {"Expression": pr["field"], "Function": 3}}
     pr["queryRef"] = "Min(Sucursales.NombreSucursal)"
     pr.pop("active", None)
-    texto(p, "subtitulo", X0 + 116, 44, 700, 22, [[("Ficha de la sucursal elegida: resultados, evolución, equipo y mix de productos.", 9, TEXTO_2, False)]])
+    texto(p, "subtitulo", X0 + 116, 48, 700, 22, [[("Ficha de la sucursal elegida: resultados, evolución, equipo y mix de productos.", 9, TEXTO_2, False)]])
 
     y = 76
     w = (XF - X0 - 4 * GAP) / 5
