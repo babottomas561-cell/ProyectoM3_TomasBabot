@@ -808,7 +808,7 @@ def pagina_conclusiones():
     w = (XF - X0 - 4 * GAP) / 5
     kpis = [("kc_ventas", "VentasTotales", "Ventas totales (COP)", AZUL, "MilesMillones", 1),
             ("kc_ticket", "TicketPromedio", "Ticket promedio (COP)", TURQUESA, "Millones", 2),
-            ("kc_unidades", "Unidades Vendidas", "Productos vendidos", VIOLETA, "Auto", None),
+            ("kc_unidades", "Unidades Vendidas", "Productos vendidos", VIOLETA, "Ninguna", 0),
             ("kc_recurrentes", "% Clientes Recurrentes", "Clientes que volvieron a comprar", AMBAR, "Auto", None),
             ("kc_variacion", "Variación Último Año %", "Último año completo vs. anterior", ROJO, "Auto", None)]
     for i, (n, med, et, ac, u, d) in enumerate(kpis):
@@ -822,8 +822,8 @@ def pagina_conclusiones():
          "Concentra el 44,7% de la venta; solo TechCore Medellín #1 aporta el 24,7%. Bogotá suma 30,6% y Cali y "
          "Pereira rondan el 12,4% cada una."),
         ("Las ventas están estancadas.",
-         "El promedio mensual se mueve entre 3,3 y 3,6 mil millones desde 2015. En 2024 la compañía cayó 2,6% contra "
-         "2023 (Bogotá −6,7%) y solo Pereira creció (+6,2%)."),
+         "El promedio mensual se movió entre 3,3 y 3,6 mil millones de 2015 a 2024 y en lo que va de 2025 baja a 3,1. "
+         "En 2024 la compañía cayó 2,6% contra 2023 (Bogotá −6,7%) y solo Pereira creció (+6,2%)."),
         ("Pocas marcas explican casi todo.",
          "Lenovo tiene el 25,2% de la venta y las cuatro primeras marcas el 77%. Gaming es la categoría líder con "
          "30,8%."),
