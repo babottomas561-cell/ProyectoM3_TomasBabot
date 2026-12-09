@@ -185,12 +185,11 @@ def con_tooltip(vco, pagina="tooltip_detalle"):
 def boton_volver(p, x, y, w, h):
     sel = {"id": "default"}
     objs = {
-        "text": [{"properties": {"show": lit(True), "text": lit("←  Volver"), "fontColor": color(BLANCO),
+        "text": [{"properties": {"show": lit(True), "text": lit("Volver"), "fontColor": color(BLANCO),
                                  "fontSize": lit(9), "fontFamily": lit(FUENTE_B)}, "selector": sel}],
         "fill": [{"properties": {"show": lit(True), "fillColor": color(AZUL), "transparency": lit(0)}, "selector": sel}],
         "outline": [{"properties": {"show": lit(False)}, "selector": sel}],
         "icon": [{"properties": {"show": lit(False)}, "selector": sel}],
-        "shape": props(tileShape=lit("rectangleRounded"), roundEdge=lit(8)),
     }
     vco = {"background": props(show=lit(False)), "border": props(show=lit(False)),
            "dropShadow": props(show=lit(False)), "title": props(show=lit(False)),
@@ -364,7 +363,8 @@ def leyenda(show=True, pos="Top"):
 
 def etiquetas(show=True, unidades=1000000000, decimales=1, size=8, col=TEXTO_2):
     return {"labels": props(show=lit(show), color=color(col), fontSize=lit(size), fontFamily=lit(FUENTE),
-                            labelDisplayUnits=lit(unidades), labelPrecision=lit(decimales))}
+                            labelDisplayUnits=lit(unidades), labelPrecision=lit(decimales),
+                            labelPosition=lit("OutsideEnd"))}
 
 
 def colores_serie(c):
@@ -782,6 +782,10 @@ def pagina_ficha():
            "visualHeader": props(show=lit(False))}
     p.agregar("nombre_sucursal", "card", X0 + 110, 8, 520, 40, query={"Values": [C("Sucursales", "NombreSucursal")]},
               objects=objs, vco=vco)
+    pr = p.visuales[-1]["visual"]["query"]["queryState"]["Values"]["projections"][0]
+    pr["field"] = {"Aggregation": {"Expression": pr["field"], "Function": 3}}
+    pr["queryRef"] = "Min(Sucursales.NombreSucursal)"
+    pr.pop("active", None)
     texto(p, "subtitulo", X0 + 116, 44, 700, 22, [[("Ficha de la sucursal elegida: resultados, evolución, equipo y mix de productos.", 9, TEXTO_2, False)]])
 
     y = 76
@@ -800,8 +804,9 @@ def pagina_ficha():
     p.agregar("f_linea", "areaChart", X0, y2, w_a, h2,
               query={"Category": [C("Calendario", "Anio")], "Y": [M("Venta Promedio Mensual")]},
               objects={**ejes_estilo(unidades=1000000000), **leyenda(show=False), **colores_serie(AZUL),
-                       **etiquetas(unidades=1000000000, decimales=2, size=8, col=TEXTO),
-                       "valueAxis": props(show=lit(False), start=lit(0)),
+                       "valueAxis": props(show=lit(True), start=lit(0), labelColor=color(TEXTO_2), fontSize=lit(8),
+                                          labelDisplayUnits=lit(1000000000), labelPrecision=lit(1),
+                                          gridlineColor=color("#E2E8F0"), gridlineStyle=lit("dotted")),
                        "lineStyles": props(strokeWidth=lit(3), showMarker=lit(True), markerSize=lit(5))},
               vco=contenedor("Venta promedio mensual por año", subtitulo="Miles de millones de COP"))
     p.agregar("f_vendedores", "clusteredBarChart", X0 + w_a + GAP, y2, XF - X0 - w_a - GAP, h2 + GAP + (ALTO - y2 - h2 - GAP - 12),
@@ -839,13 +844,13 @@ def pagina_tooltip():
            "border": props(show=lit(False)), "dropShadow": props(show=lit(False)),
            "title": props(show=lit(False)), "visualHeader": props(show=lit(False))}
     datos = [("tt_ventas", "Ventas Netas", "Venta neta", 1000000000, 1),
-             ("tt_part", "% Participación", "% de la venta", 1, 1),
+             ("tt_fact", "Cantidad Facturas", "Facturas", 1, 0),
              ("tt_ticket", "Ticket Promedio", "Ticket promedio", 1000000, 2),
              ("tt_unid", "Unidades Vendidas", "Unidades", 1, 0)]
     for i, (n, med, et, u, d) in enumerate(datos):
         x = 12 + (i % 2) * 152
         y = 38 + (i // 2) * 98
-        objs = {"labels": props(color=color(BLANCO), fontSize=lit(16), fontFamily=lit(FUENTE_B),
+        objs = {"labels": props(color=color(BLANCO), fontSize=lit(14), fontFamily=lit(FUENTE_B),
                                 labelDisplayUnits=lit(u), labelPrecision=lit(d)),
                 "categoryLabels": props(show=lit(True), color=color("#94A3B8"), fontSize=lit(8))}
         p.agregar(n, "card", x, y, 144, 90, query={"Values": [M(med)]}, objects=objs, vco=dict(vco))
