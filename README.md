@@ -23,7 +23,7 @@ Trabajé en tres avances: limpieza en Power Query, modelo relacional en Python y
 | Presenta KPIs en tarjetas bien diseñadas | Fila de 5 tarjetas por página con acento de color, formato COP y variación con color condicional | Capturas de la sección 5 |
 | Visualización e interactividad | 7 páginas con navegador, 5 segmentadores sincronizados, mapa, jerarquías, obtener detalles, tooltip personalizado y parámetro de costo | Sección 5 |
 | README con pasos y decisiones | Este documento | `Documentacion/README.md` y `README.pdf` |
-| Recomendaciones e insights | 6 hallazgos con números y 6 recomendaciones accionables | `Conclusiones_Recomendaciones.pdf` · página "Conclusiones y KPIs" |
+| Recomendaciones e insights | 6 hallazgos con números, cada uno con la página y la medida DAX que lo respalda, y 6 recomendaciones accionables con su KPI de seguimiento | `Conclusiones_Recomendaciones.pdf` · página "Conclusiones y KPIs" |
 | Extra credit: RLS | Tabla Usuarios (11 personas), 3 roles con reglas DAX dinámicas, prueba de los 11 usuarios | Sección 6 · `validacion_rls.dax` · página "Seguridad (RLS)" |
 
 ## 2. Avance 1: limpieza y transformación en Power Query
@@ -200,8 +200,9 @@ Se puede comprobar en el modelo semántico con Seguridad, Probar como rol, eligi
 - Cuatro marcas (Lenovo, HP, Dell y Apple) explican el 77 % de la venta y Gaming es la categoría líder (30,8 %).
 - Ticket promedio de 15,2 millones con 3,0 unidades por factura; la tarjeta de crédito paga el 40 % de la venta.
 - El 48,5 % de los clientes compró más de una vez: la mitad no vuelve.
+- El descuento es bajo y estable (2,47 % del precio de lista, en el 29,9 % de las facturas) y la demanda es pareja por hora y día: el problema no está en el precio ni en el horario.
 
-El análisis completo y las recomendaciones están en [Conclusiones_Recomendaciones.pdf](Documentacion/Conclusiones_Recomendaciones.pdf).
+Cada hallazgo de [Conclusiones_Recomendaciones.pdf](Documentacion/Conclusiones_Recomendaciones.pdf) indica de qué página, visual y medida DAX del tablero sale el número, y cada recomendación dice en qué hallazgo se apoya y con qué KPI se sigue.
 
 ## 8. Archivos entregados
 
@@ -223,3 +224,20 @@ El análisis completo y las recomendaciones están en [Conclusiones_Recomendacio
 Trabajo en una Mac, donde Power BI Desktop no corre, así que hice todo en Power BI Service desde el navegador. Para tener control de versiones definí el modelo en TMDL (tablas, relaciones, medidas y roles) y el informe en formato PBIR, ambos generados con scripts de Python que están en el repositorio, y los publiqué en el área de trabajo. Al final exporté los dos informes como `.pbix`. Cada cambio quedó registrado en el historial de GitHub.
 
 Una nota sobre el mapa: usé las coordenadas de la tabla Ciudades. Las burbujas muestran la venta neta de cada ciudad y el subtítulo indica qué burbuja es cada una (norte Medellín, este Bogotá, centro Pereira, sur Cali), porque las etiquetas automáticas del mapa se superponían.
+
+## 10. Referencias
+
+Material del curso y documentación oficial que usé como base para las decisiones técnicas:
+
+1. Henry. *Proyecto Integrador M3: Análisis y visualización de datos de ventas del sector retail* (consigna, rúbrica y `ventas.csv`).
+2. Henry. Lectures del Módulo 3: M3L1 Data Storytelling, visualizaciones y dashboards; M3L2 Power Query; M3L3 Modelo relacional en Power BI; M3L4 DAX y creación de KPIs; M3L5 Parámetros y seguridad por fila.
+3. Microsoft Learn. [Uso de las herramientas de generación de perfiles de datos](https://learn.microsoft.com/es-es/power-query/data-profiling-tools) (Power Query).
+4. Microsoft Learn. [Trabajar con valores duplicados](https://learn.microsoft.com/es-es/power-query/working-with-duplicates) (Power Query).
+5. Microsoft Learn. [Comprender el esquema de estrella y su importancia para Power BI](https://learn.microsoft.com/es-es/power-bi/guidance/star-schema).
+6. Microsoft Learn. [Guía sobre relaciones activas e inactivas](https://learn.microsoft.com/es-es/power-bi/guidance/relationships-active-inactive).
+7. Microsoft Learn. [Guía de diseño para tablas de fechas](https://learn.microsoft.com/es-es/power-bi/guidance/model-date-tables).
+8. Microsoft Learn. Referencia DAX: [DIVIDE](https://learn.microsoft.com/es-es/dax/divide-function-dax), [RANKX](https://learn.microsoft.com/es-es/dax/rankx-function-dax), [ISINSCOPE](https://learn.microsoft.com/es-es/dax/isinscope-function-dax), [SAMEPERIODLASTYEAR](https://learn.microsoft.com/es-es/dax/sameperiodlastyear-function-dax) y [USERPRINCIPALNAME](https://learn.microsoft.com/es-es/dax/userprincipalname-function-dax).
+9. Microsoft Learn. [Usar parámetros para visualizar variables](https://learn.microsoft.com/es-es/power-bi/transform-model/desktop-what-if) (parámetro de hipótesis del costo supuesto).
+10. Microsoft Learn. [Obtención de detalles en informes](https://learn.microsoft.com/es-es/power-bi/create-reports/desktop-drillthrough) y [tooltips de página de informe](https://learn.microsoft.com/es-es/power-bi/create-reports/desktop-tooltips).
+11. Microsoft Learn. [Seguridad de nivel de fila (RLS) con Power BI](https://learn.microsoft.com/es-es/fabric/security/service-admin-row-level-security) y [guía de RLS en Power BI Desktop](https://learn.microsoft.com/es-es/power-bi/guidance/rls-guidance).
+12. Microsoft Learn. [Lenguaje de definición de modelos tabulares (TMDL)](https://learn.microsoft.com/es-es/analysis-services/tmdl/tmdl-overview) y [carpeta de informes de proyectos de Power BI (PBIR)](https://learn.microsoft.com/es-es/power-bi/developer/projects/projects-report).

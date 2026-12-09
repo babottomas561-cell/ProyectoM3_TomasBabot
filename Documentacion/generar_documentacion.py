@@ -45,6 +45,10 @@ E = {
     "celda": ParagraphStyle("celda", fontName="Arial", fontSize=8.4, leading=10.8),
     "celda_b": ParagraphStyle("celda_b", fontName="Arial-Bold", fontSize=8.4, leading=10.8, textColor=colors.white),
     "pie": ParagraphStyle("pie", fontName="Arial-Italic", fontSize=8.2, leading=10.5, textColor=GRIS, spaceAfter=10),
+    "base": ParagraphStyle("base", fontName="Arial", fontSize=8.4, leading=11, textColor=GRIS, leftIndent=12,
+                           spaceBefore=-3, spaceAfter=8),
+    "ref": ParagraphStyle("ref", fontName="Arial", fontSize=8.6, leading=11.6, leftIndent=12, bulletIndent=2,
+                          spaceAfter=3),
     "codigo": ParagraphStyle("codigo", fontName="Courier", fontSize=7.9, leading=10, textColor=NAVY,
                              backColor=FONDO, borderPadding=5, spaceBefore=2, spaceAfter=8),
 }
@@ -81,6 +85,33 @@ def imagen(nombre, pie, ancho=1.0):
     w, h = PILImage.open(ruta).size
     ancho_pt = ANCHO_UTIL * ancho
     return KeepTogether([Image(str(ruta), width=ancho_pt, height=ancho_pt * h / w), Spacer(1, 3), p(pie, "pie")])
+
+
+MS = "https://learn.microsoft.com/es-es/"
+REFERENCIAS = [
+    ("Henry. <i>Proyecto Integrador M3: Análisis y visualización de datos de ventas del sector retail</i> "
+     "(consigna, rúbrica y ventas.csv)."),
+    ("Henry. Lectures del Módulo 3: M3L1 Data Storytelling, visualizaciones y dashboards; M3L2 Power Query; "
+     "M3L3 Modelo relacional en Power BI; M3L4 DAX y creación de KPIs; M3L5 Parámetros y seguridad por fila."),
+    f"Microsoft Learn. Uso de las herramientas de generación de perfiles de datos. {MS}power-query/data-profiling-tools",
+    f"Microsoft Learn. Trabajar con valores duplicados. {MS}power-query/working-with-duplicates",
+    f"Microsoft Learn. Comprender el esquema de estrella y su importancia para Power BI. {MS}power-bi/guidance/star-schema",
+    f"Microsoft Learn. Guía sobre relaciones activas e inactivas. {MS}power-bi/guidance/relationships-active-inactive",
+    f"Microsoft Learn. Guía de diseño para tablas de fechas. {MS}power-bi/guidance/model-date-tables",
+    (f"Microsoft Learn. Referencia DAX: DIVIDE, RANKX, ISINSCOPE, SAMEPERIODLASTYEAR y USERPRINCIPALNAME. "
+     f"{MS}dax/rankx-function-dax"),
+    f"Microsoft Learn. Usar parámetros para visualizar variables (parámetro de hipótesis). {MS}power-bi/transform-model/desktop-what-if",
+    f"Microsoft Learn. Obtención de detalles en informes. {MS}power-bi/create-reports/desktop-drillthrough",
+    f"Microsoft Learn. Información sobre herramientas de informe (tooltips). {MS}power-bi/create-reports/desktop-tooltips",
+    f"Microsoft Learn. Seguridad de nivel de fila (RLS) con Power BI. {MS}fabric/security/service-admin-row-level-security",
+    f"Microsoft Learn. Instrucciones de seguridad de nivel de fila en Power BI Desktop. {MS}power-bi/guidance/rls-guidance",
+    f"Microsoft Learn. Lenguaje de definición de modelos tabulares (TMDL). {MS}analysis-services/tmdl/tmdl-overview",
+    f"Microsoft Learn. Carpeta de informes de proyectos de Power BI (PBIR). {MS}power-bi/developer/projects/projects-report",
+]
+
+
+def referencias():
+    return [Paragraph(f"[{i}] {t}", E["ref"]) for i, t in enumerate(REFERENCIAS, 1)]
 
 
 def codigo(texto):
@@ -153,7 +184,7 @@ def readme():
                "rango de edad), mapa, jerarquías, obtener detalles, tooltip personalizado y parámetro de costo",
                "Sección 6"],
               ["README con pasos y decisiones", "Este documento", "Documentacion/README.pdf"],
-              ["Recomendaciones e insights", "6 hallazgos con números y 6 recomendaciones accionables",
+              ["Recomendaciones e insights", "6 hallazgos con números, cada uno con la página y la medida DAX que lo respalda, y 6 recomendaciones con su KPI de seguimiento",
                "Conclusiones_Recomendaciones.pdf · página \"Conclusiones y KPIs\""],
               ["Extra credit: RLS", "Tabla Usuarios (11 personas), 3 roles con reglas DAX dinámicas, prueba de los 11 "
                "usuarios", "Sección 7 · validacion_rls.dax · página \"Seguridad (RLS)\""],
@@ -385,7 +416,10 @@ def readme():
             "registrado en el historial de GitHub."),
           p("Una nota sobre el mapa: usé las coordenadas de la tabla Ciudades. Las burbujas muestran la venta neta de "
             "cada ciudad y el subtítulo indica qué burbuja es cada una (norte Medellín, este Bogotá, centro Pereira, "
-            "sur Cali), porque las etiquetas automáticas del mapa se superponían.")]
+            "sur Cali), porque las etiquetas automáticas del mapa se superponían."),
+          PageBreak(), p("10. Referencias", "h1"),
+          p("Material del curso y documentación oficial que usé como base para las decisiones técnicas:")]
+    h += referencias()
     construir("README.pdf", "README", h)
 
 
@@ -437,8 +471,24 @@ def conclusiones():
          "estable todos los años. La demanda también es pareja por hora del día y día de la semana, sin picos que "
          "justifiquen cambiar horarios."),
     ]
-    for titulo, texto in hallazgos:
+    bases_h = [
+        "Base: página Sucursales y vendedores, matriz Ciudad y sucursal (medida %ParticipacionCiudad) y barras de "
+        "venta por sucursal del Resumen ejecutivo. Figuras 1 y 2.",
+        "Base: columna Var. último año de la matriz de sucursales (medida Variación Último Año %, compara 2024 contra "
+        "2023 porque 2014 y 2025 son parciales) y líneas de Venta Promedio Mensual por año y por ciudad. Figuras 1 y 2.",
+        "Base: barras por marca y por categoría del Resumen ejecutivo; Pareto y matriz Categoría, Marca y Producto "
+        "(medidas % Participación Categoría y Ranking Producto) en Productos y marcas. Figuras 1 y 3.",
+        "Base: tarjetas TicketPromedio y Unidades por Factura; barras de método de pago (Figura 1). Las facturas de un "
+        "solo modelo y la venta por gama salen de DetalleFacturas y Productos; las recalculé en SQL sobre techcore.db "
+        "del Avance 2 y coinciden con el modelo. Figuras 1 y 3.",
+        "Base: tarjetas Clientes Únicos, % Clientes Recurrentes y Edad Promedio Cliente; barras de venta por rango de "
+        "edad y género en Clientes y canales. Figura 4.",
+        "Base: tarjetas % Descuento y % Facturas con Descuento y gráfico Descuentos por año en Margen y escenarios; "
+        "mapa de calor de facturas por hora y día en Clientes y canales. Figuras 4 y 5.",
+    ]
+    for (titulo, texto), base in zip(hallazgos, bases_h):
         h.append(p(f"<b>{titulo}</b> {texto}"))
+        h.append(p(base, "base"))
 
     h += [p("Recomendaciones", "h1")]
     recomendaciones = [
@@ -464,9 +514,28 @@ def conclusiones():
          "Cada gerente entra con su rol de seguridad y ve solo su ciudad o sucursal, con la variación contra el año "
          "anterior. Propongo revisar cada mes la variación por sucursal, la recurrencia y las unidades por factura."),
     ]
-    for titulo, texto in recomendaciones:
+    bases_r = [
+        "Se apoya en los hallazgos 1 y 2. Seguimiento: Variación Último Año % de Bogotá #1 y #2 en la ficha de "
+        "sucursal (obtener detalles).",
+        "Se apoya en el hallazgo 5. Seguimiento: % Clientes Recurrentes, hoy 48,5 %.",
+        "Se apoya en el hallazgo 3. Seguimiento: % Participación Categoría y Ranking Marca en Productos y marcas.",
+        "Se apoya en el hallazgo 4. Seguimiento: Unidades por Factura (hoy 3,0) y TicketPromedio (hoy 15,2 M).",
+        "Se apoya en el hallazgo 6 y en la limitación de costos. Seguimiento: Margen Bruto Simulado hasta tener el "
+        "costo real; participación de \"No especificado\" en método de pago.",
+        "Se apoya en todos los hallazgos y usa el crédito extra de RLS (roles Gerente Nacional, Regional y Sucursal).",
+    ]
+    for (titulo, texto), base in zip(recomendaciones, bases_r):
         h.append(p(f"<b>{titulo}</b> {texto}"))
+        h.append(p(base, "base"))
 
+    h += [p("Fuentes y método", "h1"),
+          p("Todos los números salen del modelo publicado en Power BI: ventas.csv limpio en Power Query "
+            "(ventasTransformed.csv, 30.000 facturas), normalizado en modeloVentas.xlsx y calculado con las medidas "
+            "DAX de Avances/Avance_3/tmdl. Antes de escribir este documento validé el modelo con "
+            "validacion_modelo.dax y validacion_medidas.dax (mismas filas que el Excel, cero claves huérfanas y "
+            "venta neta de 456.491.670.000 COP igual al CSV) y repetí los cálculos que no están en una tarjeta con "
+            "SQL sobre techcore.db. Las figuras del anexo son capturas del tablero sin filtros (2014 a 2025, todas "
+            "las ciudades). Las referencias metodológicas están al final.")]
     h += [p("Limitaciones", "h1")]
     h += lista([
         "2014 y 2025 son años parciales; por eso comparé años completos y promedios mensuales.",
@@ -474,8 +543,21 @@ def conclusiones():
         "Las categorías de producto las definí yo en el Avance 2 según el uso de cada modelo.",
         "Los usuarios de la tabla de seguridad son simulados.",
     ])
-    h += [PageBreak(), imagen("06_conclusiones.png", "Página \"Conclusiones y KPIs\" del dashboard."),
-          imagen("04_sucursales.png", "Sucursales y vendedores: la caída de Bogotá y el peso de Medellín #1.")]
+    h += [p("Referencias", "h1")]
+    h += referencias()
+    h += [PageBreak(), p("Anexo: evidencia en el tablero", "h1"),
+          imagen("01_resumen.png", "Figura 1. Resumen ejecutivo: venta promedio mensual por año, venta por sucursal, "
+                 "marca, método de pago y categoría (hallazgos 1 a 4)."),
+          imagen("04_sucursales.png", "Figura 2. Sucursales y vendedores: participación por ciudad, variación del "
+                 "último año completo y evolución por ciudad (hallazgos 1 y 2)."),
+          imagen("02_productos.png", "Figura 3. Productos y marcas: Pareto, mapa de árbol, unidades por factura y "
+                 "matriz con ranking (hallazgos 3 y 4)."),
+          imagen("03_clientes.png", "Figura 4. Clientes y canales: clientes únicos, recurrencia, edad y género, "
+                 "método de pago y mapa de calor por hora y día (hallazgos 5 y 6)."),
+          imagen("05_margen.png", "Figura 5. Margen y escenarios: descuento sobre precio de lista estable en todos los "
+                 "años y margen simulado con costo supuesto de 75 % (hallazgo 6 y recomendación 5)."),
+          imagen("06_conclusiones.png", "Figura 6. Página Conclusiones y KPIs del tablero: los mismos hallazgos y "
+                 "recomendaciones, con tarjetas que responden a los filtros.")]
     construir("Conclusiones_Recomendaciones.pdf", "Conclusiones y recomendaciones", h)
 
 
