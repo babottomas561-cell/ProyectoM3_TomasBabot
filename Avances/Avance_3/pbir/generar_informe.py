@@ -385,7 +385,7 @@ def pagina_resumen():
             ("kpi_facturas", "Cantidad Facturas", "Facturas", TURQUESA, "Ninguna", 0),
             ("kpi_ticket", "Ticket Promedio", "Ticket promedio (COP)", VIOLETA, "Millones", 2),
             ("kpi_unidades", "Unidades Vendidas", "Unidades vendidas", AMBAR, "Ninguna", 0),
-            ("kpi_margen", "Margen por Descuento %", "Margen por descuento (neto / lista)", VERDE, "Ninguna", 1)]
+            ("kpi_margen", "Margen por Descuento %", "Venta neta / precio de lista", VERDE, "Ninguna", 1)]
     for i, (n, med, et, col, u, d) in enumerate(kpis):
         tarjeta(p, n, X0 + i * (w + GAP), y, w, 84, med, et, acento=col, unidades=u, decimales=d)
 
@@ -412,7 +412,14 @@ def pagina_resumen():
                      "Longitude": [C("Ciudades", "Longitud")], "Size": [M("Ventas Netas")]},
               objects={"bubbleLayer": props(bubbleColor=color(AZUL), bubbleRadius=lit(14), bubbleRadiusMax=lit(40),
                                             bubbleRadiusMin=lit(10), bubbleTransparency=lit(25)),
-                       "categoryLabels": props(show=lit(True), fontSize=lit(9))},
+                       "categoryLabels": props(show=lit(True), fontSize=lit(9), color=color(TEXTO)),
+                       "mapStyles": props(mapStyle=lit("grayscale_light"), style=lit("grayscale_light"),
+                                          showLabels=lit(False), stylePicker=lit(False), showStylePicker=lit(False)),
+                       "mapControls": props(zoom=lit(False), pitch=lit(False), compass=lit(False),
+                                            selectionTool=lit(False), showZoomControl=lit(False),
+                                            showPitchControl=lit(False), showCompassControl=lit(False)),
+                       "navigationControls": props(show=lit(False), zoom=lit(False), pitch=lit(False),
+                                                   compass=lit(False), styleSelector=lit(False))},
               vco=con_tooltip(contenedor("Mapa de ventas por ciudad", subtitulo="Tamaño de la burbuja = venta neta")))
     x_suc = X0 + w_line + GAP + w_mapa + GAP
     p.agregar("barras_sucursal", "clusteredBarChart", x_suc, y2, XF - x_suc, 250,
