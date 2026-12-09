@@ -220,11 +220,24 @@ MEDIDAS = [
      "IF(ISINSCOPE(Productos[Marca]) && NOT ISBLANK([Ventas Netas]), RANKX(ALLSELECTED(Productos[Marca]), [Ventas Netas], , DESC, Dense))", "0",
      "Posición de la marca por venta neta."),
     ("3. Participación y ranking", "Ranking Producto",
-     "IF(ISINSCOPE(Productos[Nombre]) && NOT ISBLANK([Ventas Netas]), RANKX(ALLSELECTED(Productos), [Ventas Netas], , DESC, Dense))", "0",
-     "Posición del producto por venta neta."),
+     """
+SWITCH(
+    TRUE(),
+    ISBLANK([Ventas Netas]), BLANK(),
+    ISINSCOPE(Productos[Nombre]), RANKX(ALLSELECTED(Productos[Nombre]), [Ventas Netas], , DESC, Dense),
+    ISINSCOPE(Productos[Marca]), RANKX(ALLSELECTED(Productos[Marca]), [Ventas Netas], , DESC, Dense),
+    ISINSCOPE(Productos[Categoria]), RANKX(ALLSELECTED(Productos[Categoria]), [Ventas Netas], , DESC, Dense)
+)""", "0",
+     "Posición por venta neta en el nivel que se esté viendo: categoría, marca dentro de su categoría o producto dentro de su marca."),
     ("3. Participación y ranking", "Ranking Sucursal",
-     "IF(ISINSCOPE(Sucursales[NombreSucursal]) && NOT ISBLANK([Ventas Netas]), RANKX(ALLSELECTED(Sucursales), [Ventas Netas], , DESC, Dense))", "0",
-     "Posición de la sucursal por venta neta a nivel nacional (no dentro de su ciudad)."),
+     """
+SWITCH(
+    TRUE(),
+    ISBLANK([Ventas Netas]), BLANK(),
+    ISINSCOPE(Sucursales[NombreSucursal]), RANKX(ALLSELECTED(Sucursales), [Ventas Netas], , DESC, Dense),
+    ISINSCOPE(Sucursales[Ciudad]), RANKX(ALLSELECTED(Sucursales[Ciudad]), [Ventas Netas], , DESC, Dense)
+)""", "0",
+     "Posición por venta neta: la ciudad entre las ciudades y la sucursal a nivel nacional (no dentro de su ciudad)."),
     ("3. Participación y ranking", "% Acumulado Pareto",
      """
 			VAR VentaProducto = [Ventas Netas]
