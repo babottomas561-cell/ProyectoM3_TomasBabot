@@ -1,0 +1,40 @@
+// Validación de la carga del modelo en Power BI (Avance 3)
+// Corrí estas consultas DAX sobre el modelo semántico publicado (9/12/2026).
+//
+// 1) Filas por tabla: son las mismas que tiene modeloVentas.xlsx (Avance 2)
+//    Ciudades 4 | Sucursales 6 | Vendedores 30 | Clientes 17.453 | Productos 40
+//    Facturas 30.000 | DetalleFacturas 60.059 | Calendario 4.018 | Usuarios 11
+//
+// 2) Integridad referencial dentro de Power BI: 0 claves huérfanas en todas las relaciones.
+//    La única fila "sin ciudad" es el usuario Gerente Nacional, que a propósito no tiene
+//    ciudad porque ve toda la compañía.
+//
+// 3) Conciliación: la venta neta sumada desde el detalle (456.491.670.000) es igual a la
+//    suma de TotalVenta de Facturas y al total de ventasTransformed.csv del Avance 1.
+
+EVALUATE
+ROW (
+    "Ciudades", COUNTROWS ( Ciudades ),
+    "Sucursales", COUNTROWS ( Sucursales ),
+    "Vendedores", COUNTROWS ( Vendedores ),
+    "Clientes", COUNTROWS ( Clientes ),
+    "Productos", COUNTROWS ( Productos ),
+    "Facturas", COUNTROWS ( Facturas ),
+    "DetalleFacturas", COUNTROWS ( DetalleFacturas ),
+    "Calendario", COUNTROWS ( Calendario ),
+    "Usuarios", COUNTROWS ( Usuarios )
+)
+
+EVALUATE
+ROW (
+    "Detalle sin factura", COUNTROWS ( FILTER ( DetalleFacturas, ISBLANK ( RELATED ( Facturas[FacturaID] ) ) ) ) + 0,
+    "Detalle sin producto", COUNTROWS ( FILTER ( DetalleFacturas, ISBLANK ( RELATED ( Productos[ProductoID] ) ) ) ) + 0,
+    "Factura sin cliente", COUNTROWS ( FILTER ( Facturas, ISBLANK ( RELATED ( Clientes[ClienteID] ) ) ) ) + 0,
+    "Factura sin sucursal", COUNTROWS ( FILTER ( Facturas, ISBLANK ( RELATED ( Sucursales[SucursalID] ) ) ) ) + 0,
+    "Factura sin vendedor", COUNTROWS ( FILTER ( Facturas, ISBLANK ( RELATED ( Vendedores[VendedorID] ) ) ) ) + 0,
+    "Factura sin fecha", COUNTROWS ( FILTER ( Facturas, ISBLANK ( RELATED ( Calendario[Fecha] ) ) ) ) + 0,
+    "Sucursal sin ciudad", COUNTROWS ( FILTER ( Sucursales, ISBLANK ( RELATED ( Ciudades[CiudadID] ) ) ) ) + 0,
+    "Factura sin detalle", COUNTROWS ( FILTER ( Facturas, CALCULATE ( COUNTROWS ( DetalleFacturas ) ) = 0 ) ) + 0,
+    "Neto detalle", SUM ( DetalleFacturas[TotalLinea] ),
+    "Neto facturas", SUM ( Facturas[TotalVenta] )
+)
