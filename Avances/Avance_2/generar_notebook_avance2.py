@@ -76,8 +76,10 @@ encabezado de la factura de sus líneas de detalle y saco a tablas propias todo 
 | Calendario | Fecha | | Tabla de fechas para la jerarquía Año → Mes → Día |
 | Usuarios | UsuarioID | CiudadID, SucursalID | Usuarios simulados para la seguridad por fila (RLS) |
 
-Todas las relaciones son **uno a varios** y el modelo queda en **estrella**: DetalleFacturas es la tabla de hechos y
-el resto son dimensiones. Uso claves enteras (más livianas para Power BI que relacionar por texto).
+Todas las relaciones son **uno a varios** y el modelo queda en **copo de nieve** (una estrella con la geografía
+normalizada en Sucursales → Ciudades): DetalleFacturas es la tabla de hechos y el resto son dimensiones. Facturas
+conserva VentaBruta, MontoDescuento y TotalVenta solo para validar contra el archivo original; las medidas DAX se
+calculan siempre desde DetalleFacturas para no duplicar importes. Uso claves enteras (más livianas para Power BI que relacionar por texto).
 """)
 
 md("### 2.1 Ciudades")
@@ -466,7 +468,7 @@ pd.DataFrame({"Hoja": list(control), "Filas": [len(t) for t in control.values()]
 md("""
 ## Conclusiones del avance
 
-- Pasé de un archivo plano de 39 columnas a un **modelo en estrella de 9 tablas**, con DetalleFacturas como tabla de hechos.
+- Pasé de un archivo plano de 39 columnas a un **modelo en copo de nieve de 9 tablas** (estrella con la geografía normalizada), con DetalleFacturas como tabla de hechos.
 - **Integridad**: todas las claves primarias son únicas y no tienen nulos, hay 0 claves foráneas huérfanas y SQLite confirma
   las mismas restricciones (incluso rechaza una inserción inválida).
 - **Conciliación**: la venta neta y las unidades del modelo son idénticas a las del archivo limpio, factura por factura.

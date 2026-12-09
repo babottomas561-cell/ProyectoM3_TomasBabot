@@ -401,6 +401,8 @@ roles_txt = f"""\t/// Ve toda la compañía
 \trole 'Gerente Sucursal'
 \t\tmodelPermission: read
 
+\t\ttablePermission Ciudades = [CiudadID] IN CALCULATETABLE(VALUES(Usuarios[CiudadID]), Usuarios[Email] = USERPRINCIPALNAME(), Usuarios[Rol] = "Gerente Sucursal")
+
 \t\ttablePermission Sucursales = [SucursalID] IN {REGLA_SUCURSAL}
 
 \t\ttablePermission Vendedores = [SucursalID] IN {REGLA_SUCURSAL}

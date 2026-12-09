@@ -1182,6 +1182,8 @@ createOrReplace
 	role 'Gerente Sucursal'
 		modelPermission: read
 
+		tablePermission Ciudades = [CiudadID] IN CALCULATETABLE(VALUES(Usuarios[CiudadID]), Usuarios[Email] = USERPRINCIPALNAME(), Usuarios[Rol] = "Gerente Sucursal")
+
 		tablePermission Sucursales = [SucursalID] IN CALCULATETABLE(VALUES(Usuarios[SucursalID]), Usuarios[Email] = USERPRINCIPALNAME(), Usuarios[Rol] = "Gerente Sucursal")
 
 		tablePermission Vendedores = [SucursalID] IN CALCULATETABLE(VALUES(Usuarios[SucursalID]), Usuarios[Email] = USERPRINCIPALNAME(), Usuarios[Rol] = "Gerente Sucursal")

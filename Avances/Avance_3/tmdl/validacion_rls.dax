@@ -1,0 +1,40 @@
+// Validación de la seguridad por filas (RLS).
+// Simulo para cada usuario de la tabla Usuarios la misma regla DAX de su rol,
+// reemplazando USERPRINCIPALNAME() por su correo. Resultado obtenido el 2026-12-09:
+//
+// valentina.rios     Gerente Nacional  -> las 6 sucursales                         456.491.670.000
+// andres.gomez       Gerente Regional  -> TechCore Bogotá #1, TechCore Bogotá #2   139.607.510.000
+// camila.torres      Gerente Regional  -> TechCore Cali                             56.403.415.000
+// santiago.restrepo  Gerente Regional  -> TechCore Medellín #1, Medellín #2        203.861.345.000
+// laura.ospina       Gerente Regional  -> TechCore Pereira                          56.619.400.000
+// juliana.mejia      Gerente Sucursal  -> TechCore Bogotá #1                        69.506.580.000
+// felipe.rojas       Gerente Sucursal  -> TechCore Bogotá #2                        70.100.930.000
+// daniela.castro     Gerente Sucursal  -> TechCore Cali                             56.403.415.000
+// mateo.vargas       Gerente Sucursal  -> TechCore Medellín #1                     112.840.990.000
+// sara.londono       Gerente Sucursal  -> TechCore Medellín #2                      91.020.355.000
+// tomas.herrera      Gerente Sucursal  -> TechCore Pereira                          56.619.400.000
+//
+// Los totales regionales coinciden con la venta de cada ciudad y la suma de las 6 sucursales da el total nacional.
+
+EVALUATE
+ADDCOLUMNS(
+    SUMMARIZE(Usuarios, Usuarios[Email], Usuarios[Rol]),
+    "Sucursales visibles",
+        VAR E = Usuarios[Email]
+        VAR R = Usuarios[Rol]
+        VAR Ciu = CALCULATETABLE(VALUES(Usuarios[CiudadID]), REMOVEFILTERS(Usuarios), Usuarios[Email] = E, Usuarios[Rol] = "Gerente Regional")
+        VAR Suc = CALCULATETABLE(VALUES(Usuarios[SucursalID]), REMOVEFILTERS(Usuarios), Usuarios[Email] = E, Usuarios[Rol] = "Gerente Sucursal")
+        RETURN SWITCH(R,
+            "Gerente Nacional", CONCATENATEX(ALL(Sucursales[NombreSucursal]), Sucursales[NombreSucursal], ", "),
+            "Gerente Regional", CONCATENATEX(FILTER(ALL(Sucursales), Sucursales[CiudadID] IN Ciu), Sucursales[NombreSucursal], ", "),
+            CONCATENATEX(FILTER(ALL(Sucursales), Sucursales[SucursalID] IN Suc), Sucursales[NombreSucursal], ", ")),
+    "Ventas visibles",
+        VAR E = Usuarios[Email]
+        VAR R = Usuarios[Rol]
+        VAR Ciu = CALCULATETABLE(VALUES(Usuarios[CiudadID]), REMOVEFILTERS(Usuarios), Usuarios[Email] = E, Usuarios[Rol] = "Gerente Regional")
+        VAR Suc = CALCULATETABLE(VALUES(Usuarios[SucursalID]), REMOVEFILTERS(Usuarios), Usuarios[Email] = E, Usuarios[Rol] = "Gerente Sucursal")
+        RETURN SWITCH(R,
+            "Gerente Nacional", CALCULATE([Ventas Netas], REMOVEFILTERS(Usuarios)),
+            "Gerente Regional", CALCULATE([Ventas Netas], REMOVEFILTERS(Usuarios), Ciudades[CiudadID] IN Ciu),
+            CALCULATE([Ventas Netas], REMOVEFILTERS(Usuarios), Sucursales[SucursalID] IN Suc))
+)

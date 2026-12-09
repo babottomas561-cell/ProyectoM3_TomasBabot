@@ -38,6 +38,7 @@ RELACIONES = [
     ("Facturas", "DetalleFacturas", "FacturaID", "r", "l"),
     ("Productos", "DetalleFacturas", "ProductoID", "b", "r"),
     ("Sucursales", "Usuarios", "SucursalID", "r", "l"),
+    ("Ciudades", "Usuarios", "CiudadID", "b:0.6", "b:0.4"),
 ]
 
 
@@ -52,7 +53,7 @@ def html() -> str:
     rel_js = ",".join(f'["{a}","{b}","{k}","{s1}","{s2}"]' for a, b, k, s1, s2 in RELACIONES)
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
 body{{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;width:1600px;height:1180px;position:relative}}
-h1{{position:absolute;left:40px;top:1110px;font-size:15px;color:#475569;font-weight:normal;margin:0}}
+h1{{position:absolute;left:770px;top:60px;width:390px;font-size:15px;line-height:1.5;color:#475569;font-weight:normal;margin:0}}
 .t{{position:absolute;width:320px;border:1.5px solid #94A3B8;border-radius:8px;background:#fff;overflow:hidden;z-index:2}}
 .t .h{{background:#1E293B;color:#fff;font-weight:bold;font-size:17px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center}}
 .t.hecho .h{{background:#2563EB}} .t.rls .h{{background:#7C3AED}}

@@ -385,13 +385,14 @@ def pagina_resumen():
             ("kpi_facturas", "Cantidad Facturas", "Facturas", TURQUESA, "Ninguna", 0),
             ("kpi_ticket", "Ticket Promedio", "Ticket promedio (COP)", VIOLETA, "Millones", 2),
             ("kpi_unidades", "Unidades Vendidas", "Unidades vendidas", AMBAR, "Ninguna", 0),
-            ("kpi_margen", "Margen por Descuento %", "Margen por descuento", VERDE, "Ninguna", 1)]
+            ("kpi_margen", "Margen por Descuento %", "Margen por descuento (neto / lista)", VERDE, "Ninguna", 1)]
     for i, (n, med, et, col, u, d) in enumerate(kpis):
         tarjeta(p, n, X0 + i * (w + GAP), y, w, 84, med, et, acento=col, unidades=u, decimales=d)
 
     # Tendencia mensual: venta actual vs año anterior
     y2 = y + 84 + GAP
-    w_line = 640
+    w_line = 430
+    w_mapa = 300
     objs = {**ejes_estilo(unidades=1000000000), **leyenda(show=False), **colores_serie(AZUL),
             **etiquetas(unidades=1000000000, decimales=1, size=8, col=TEXTO),
             "lineStyles": props(strokeWidth=lit(3), showMarker=lit(True), markerSize=lit(5), shadeArea=lit(True),
@@ -402,10 +403,19 @@ def pagina_resumen():
                                   H("Calendario", "Jerarquía Fecha", "Mes")],
                      "Y": [M("Venta Promedio Mensual")]},
               objects=objs, vco=contenedor("Venta promedio mensual por año",
-                                           subtitulo="Miles de millones de COP · promedio por mes para comparar años parciales (2014 y 2025) · bajá a trimestre y mes con las flechas"))
+                                           subtitulo="Miles de millones de COP · compara bien 2014 y 2025, que son parciales"))
 
     # Ranking de sucursales (el visual de mapa está deshabilitado en el inquilino)
-    p.agregar("barras_sucursal", "clusteredBarChart", X0 + w_line + GAP, y2, XF - X0 - w_line - GAP, 250,
+    # Mapa de burbujas por ciudad (Azure Maps, con latitud y longitud del modelo)
+    p.agregar("mapa_ciudades", "azureMap", X0 + w_line + GAP, y2, w_mapa, 250,
+              query={"Category": [C("Ciudades", "NombreCiudad")], "Latitude": [C("Ciudades", "Latitud")],
+                     "Longitude": [C("Ciudades", "Longitud")], "Size": [M("Ventas Netas")]},
+              objects={"bubbleLayer": props(bubbleColor=color(AZUL), bubbleRadius=lit(14), bubbleRadiusMax=lit(40),
+                                            bubbleRadiusMin=lit(10), bubbleTransparency=lit(25)),
+                       "categoryLabels": props(show=lit(True), fontSize=lit(9))},
+              vco=con_tooltip(contenedor("Mapa de ventas por ciudad", subtitulo="Tamaño de la burbuja = venta neta")))
+    x_suc = X0 + w_line + GAP + w_mapa + GAP
+    p.agregar("barras_sucursal", "clusteredBarChart", x_suc, y2, XF - x_suc, 250,
               query={"Category": [C("Sucursales", "NombreSucursal")], "Y": [M("Ventas Netas")]},
               objects={**ejes_estilo(valores=False), **etiquetas(), "valueAxis": props(show=lit(False)),
                        **leyenda(show=False),
@@ -417,7 +427,7 @@ def pagina_resumen():
                                "max": {"color": {"Literal": {"Value": "'#1D4ED8'"}}},
                                "nullColoringStrategy": {"strategy": {"Literal": {"Value": "'asZero'"}}}}}}}}}}},
                            "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}]}}]},
-              vco=con_tooltip(contenedor("Ventas netas por sucursal", subtitulo="Miles de millones de COP · más oscuro = más venta · clic derecho > Obtener detalles para ver la ficha")),
+              vco=con_tooltip(contenedor("Ventas netas por sucursal", subtitulo="Miles de millones · clic derecho > Obtener detalles")),
               orden=(M("Ventas Netas"), "Descending"))
 
     # Fila inferior: marcas, métodos de pago, categorías
