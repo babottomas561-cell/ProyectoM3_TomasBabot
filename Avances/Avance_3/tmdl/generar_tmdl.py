@@ -172,6 +172,14 @@ for t in tablas:
 # ---------------------------------------------------------------------------
 MEDIDAS = [
     # carpeta, nombre, DAX, formato, descripción
+    # Las tres medidas con el nombre exacto que pide la consigna. Apuntan a las medidas base
+    # para no duplicar lógica.
+    ("0. Medidas de la consigna", "VentasTotales", "[Ventas Netas]", MONEDA,
+     "Nombre pedido en la consigna. Igual a Ventas Netas: venta total después de descuentos."),
+    ("0. Medidas de la consigna", "TicketPromedio", "[Ticket Promedio]", MONEDA,
+     "Nombre pedido en la consigna. Venta neta promedio por factura."),
+    ("0. Medidas de la consigna", "%ParticipacionCiudad", "[% Participación Ciudad]", PCT,
+     "Nombre pedido en la consigna. Peso de la ciudad sobre la venta total de la compañía."),
     ("1. Ventas", "Ventas Netas", "SUM(DetalleFacturas[TotalLinea])", MONEDA,
      "Venta neta en pesos colombianos (después de descuentos). Se calcula sobre el detalle para que responda a filtros de producto."),
     ("1. Ventas", "Ventas Brutas", "SUM(DetalleFacturas[Subtotal])", MONEDA,

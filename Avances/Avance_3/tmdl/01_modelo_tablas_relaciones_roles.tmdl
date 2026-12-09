@@ -872,6 +872,21 @@ createOrReplace
 	/// Tabla vacía que solo agrupa las medidas DAX del informe
 	table Medidas
 
+		/// Nombre pedido en la consigna. Igual a Ventas Netas: venta total después de descuentos.
+		measure 'VentasTotales' = [Ventas Netas]
+			formatString: \$ #,0
+			displayFolder: 0. Medidas de la consigna
+
+		/// Nombre pedido en la consigna. Venta neta promedio por factura.
+		measure 'TicketPromedio' = [Ticket Promedio]
+			formatString: \$ #,0
+			displayFolder: 0. Medidas de la consigna
+
+		/// Nombre pedido en la consigna. Peso de la ciudad sobre la venta total de la compañía.
+		measure '%ParticipacionCiudad' = [% Participación Ciudad]
+			formatString: 0.0%
+			displayFolder: 0. Medidas de la consigna
+
 		/// Venta neta en pesos colombianos (después de descuentos). Se calcula sobre el detalle para que responda a filtros de producto.
 		measure 'Ventas Netas' = SUM(DetalleFacturas[TotalLinea])
 			formatString: \$ #,0

@@ -197,7 +197,7 @@ def boton_volver(p, x, y, w, h):
     p.agregar("boton_volver", "actionButton", x, y, w, h, objects=objs, vco=vco)
 
 
-def texto(p, nombre, x, y, w, h, corridas, fondo=None, align="left"):
+def texto(p, nombre, x, y, w, h, corridas, fondo=None, align="left", padding=0):
     """corridas: lista de párrafos; cada párrafo es lista de (texto, tamaño, color, negrita)."""
     parrafos = []
     for par in corridas:
@@ -208,7 +208,7 @@ def texto(p, nombre, x, y, w, h, corridas, fondo=None, align="left"):
                 estilo["fontWeight"] = "bold"
             runs.append({"value": t, "textStyle": estilo})
         parrafos.append({"textRuns": runs, "horizontalTextAlignment": align})
-    vco = contenedor(fondo=fondo or BLANCO, borde=False, sombra=False, padding=0)
+    vco = contenedor(fondo=fondo or BLANCO, borde=False, sombra=False, padding=padding)
     vco["background"] = props(show=lit(fondo is not None), color=color(fondo or BLANCO), transparency=lit(0))
     p.agregar(nombre, "textbox", x, y, w, h, objects={"general": [{"properties": {"paragraphs": parrafos}}]}, vco=vco)
 
@@ -302,29 +302,29 @@ def riel(p, activa, filtros=True):
         ],
         "outline": props(show=lit(False)),
         "shape": props(tileShape=lit("rectangleRounded"), roundEdge=lit(6)),
-        "layout": props(orientation=lit(1), cellPadding=lit(4), rowCount=lit(6)),
+        "layout": props(orientation=lit(1), cellPadding=lit(4), rowCount=lit(7)),
         "pages": props(showHiddenPages=lit(False), showTooltipPages=lit(False)),
     }
     vco = {"background": props(show=lit(False)), "border": props(show=lit(False)),
            "dropShadow": props(show=lit(False)), "title": props(show=lit(False)),
            "visualHeader": props(show=lit(False))}
-    p.agregar("riel_navegacion", "pageNavigator", 10, 86, RIEL - 20, 204, objects=objs, vco=vco)
+    p.agregar("riel_navegacion", "pageNavigator", 10, 86, RIEL - 20, 236, objects=objs, vco=vco)
 
     if filtros:
-        rectangulo(p, "riel_linea2", 16, 300, RIEL - 32, 1, NAVY_2)
-        texto(p, "riel_filtros", 14, 306, 80, 20, [[("FILTROS", 8, "#94A3B8", True)]])
-        boton_limpiar(p, 78, 305, RIEL - 90, 22)
+        rectangulo(p, "riel_linea2", 16, 328, RIEL - 32, 1, NAVY_2)
+        texto(p, "riel_filtros", 14, 334, 80, 20, [[("FILTROS", 8, "#94A3B8", True)]])
+        boton_limpiar(p, 78, 333, RIEL - 90, 22)
         x, w = 12, RIEL - 24
-        segmentador(p, "seg_fecha", x, 330, w, 84, C("Calendario", "Fecha"), "Rango de fechas", modo="Between")
+        segmentador(p, "seg_fecha", x, 358, w, 80, C("Calendario", "Fecha"), "Rango de fechas", modo="Between")
         defs = [("seg_ciudad", C("Ciudades", "NombreCiudad"), "Ciudad"),
                 ("seg_marca", C("Productos", "Marca"), "Marca"),
                 ("seg_pago", C("Facturas", "MetodoPago"), "Método de pago"),
                 ("seg_edad", C("Clientes", "RangoEdad"), "Rango de edad")]
-        y = 420
+        y = 444
         for nombre, ref, titulo in defs:
-            segmentador(p, nombre, x, y, w, 50, ref, titulo)
-            y += 54
-    texto(p, "riel_pie", 14, ALTO - 50, RIEL - 20, 44, [
+            segmentador(p, nombre, x, y, w, 48, ref, titulo)
+            y += 52
+    texto(p, "riel_pie", 14, ALTO - 44, RIEL - 20, 40, [
         [("DataVision Analytics · Henry M3", 7, "#94A3B8", True)],
         [("Fuente: ventas.csv (30.000 ventas)", 7, "#64748B", False)],
     ])
@@ -777,6 +777,77 @@ def pagina_rls():
     return p
 
 
+
+# ---------------------------------------------------------------------------
+# Página 7: Conclusiones y KPIs destacados
+# ---------------------------------------------------------------------------
+def bloque_lista(p, nombre, x, y, w, h, titulo, acento, items):
+    """Caja blanca con franja de color arriba y una lista numerada de (titular, detalle)."""
+    rectangulo(p, nombre + "_franja", x, y, w, 4, acento, radio=2)
+    corridas = [[(titulo, 12, TEXTO, True)], [("", 4, TEXTO, False)]]
+    for i, (titular, detalle) in enumerate(items, 1):
+        corridas.append([(f"{i}. {titular} ", 9.5, TEXTO, True), (detalle, 9, TEXTO_2, False)])
+        corridas.append([("", 4, TEXTO, False)])
+    texto(p, nombre, x, y + 4, w, h - 4, corridas, fondo=BLANCO, padding=14)
+
+
+def pagina_conclusiones():
+    p = Pagina("conclusiones", "Conclusiones y KPIs")
+    riel(p, "conclusiones")
+    encabezado(p, "KPIs destacados (responden a los filtros) y lectura del período completo 2014 a 2025")
+
+    y = 76
+    w = (XF - X0 - 4 * GAP) / 5
+    kpis = [("kc_ventas", "VentasTotales", "Ventas totales (COP)", AZUL, "MilesMillones", 1),
+            ("kc_ticket", "TicketPromedio", "Ticket promedio (COP)", TURQUESA, "Millones", 2),
+            ("kc_unidades", "Unidades Vendidas", "Productos vendidos", VIOLETA, "Auto", None),
+            ("kc_recurrentes", "% Clientes Recurrentes", "Clientes que volvieron a comprar", AMBAR, "Auto", None),
+            ("kc_variacion", "Variación Último Año %", "Último año completo vs. anterior", ROJO, "Auto", None)]
+    for i, (n, med, et, ac, u, d) in enumerate(kpis):
+        tarjeta(p, n, X0 + i * (w + GAP), y, w, 84, med, et, acento=ac, unidades=u, decimales=d)
+
+    y2 = y + 84 + GAP
+    h2 = ALTO - y2 - 12
+    w2 = (XF - X0 - GAP) / 2
+    bloque_lista(p, "hallazgos", X0, y2, w2, h2, "Lo que muestran los datos", AZUL, [
+        ("Medellín es el motor de la compañía.",
+         "Concentra el 44,7% de la venta; solo TechCore Medellín #1 aporta el 24,7%. Bogotá suma 30,6% y Cali y "
+         "Pereira rondan el 12,4% cada una."),
+        ("Las ventas están estancadas.",
+         "El promedio mensual se mueve entre 3,3 y 3,6 mil millones desde 2015. En 2024 la compañía cayó 2,6% contra "
+         "2023 (Bogotá −6,7%) y solo Pereira creció (+6,2%)."),
+        ("Pocas marcas explican casi todo.",
+         "Lenovo tiene el 25,2% de la venta y las cuatro primeras marcas el 77%. Gaming es la categoría líder con "
+         "30,8%."),
+        ("Ticket alto y canasta chica.",
+         "El ticket promedio es de 15,2 millones con 3,0 unidades por factura. La tarjeta de crédito paga el 40% de "
+         "la venta."),
+        ("La mitad de los clientes no vuelve.",
+         "De 17.453 clientes, el 48,5% compró más de una vez. La edad promedio es 34,5 años."),
+        ("El descuento no es el problema del margen.",
+         "El descuento promedio es 2,47% y aparece en el 29,9% de las facturas. La demanda es pareja por hora y día "
+         "de la semana, sin picos marcados."),
+    ])
+    bloque_lista(p, "recomendaciones", X0 + w2 + GAP, y2, w2, h2, "Qué recomiendo", VERDE, [
+        ("Plan de recuperación para Bogotá.",
+         "Es la segunda plaza y la que más cayó. Revisar surtido, vendedores y precios contra Medellín #1, que es "
+         "la referencia interna."),
+        ("Fidelizar al cliente de una sola compra.",
+         "Un programa de puntos o beneficios para la segunda compra ataca al 51,5% que no volvió."),
+        ("Negociar con las marcas líderes y empujar Gaming.",
+         "Con 77% de la venta en cuatro marcas conviene asegurar condiciones comerciales y revisar la rotación de "
+         "las marcas con menos peso."),
+        ("Subir unidades por factura.",
+         "Combos de accesorios y cuotas sin interés con tarjeta de crédito, el medio de pago dominante."),
+        ("Medir el margen real.",
+         "Hoy el margen es simulado porque la base no trae costos. Cargar el costo por producto y registrar siempre "
+         "el método de pago (4,9% de la venta sin dato)."),
+        ("Seguimiento mensual con este tablero.",
+         "Cada gerente entra con su rol (RLS) y ve solo su ciudad o sucursal, con la variación contra el año "
+         "anterior."),
+    ])
+    return p
+
 # ---------------------------------------------------------------------------
 # Página oculta: Ficha de sucursal (obtener detalles / drillthrough)
 # ---------------------------------------------------------------------------
@@ -987,7 +1058,8 @@ if __name__ == "__main__":
     import sys
     solo = sys.argv[1:]  # permite generar un subconjunto de páginas para pruebas
     todas = {"resumen": pagina_resumen, "productos": pagina_productos, "clientes": pagina_clientes,
-             "sucursales": pagina_sucursales, "margen": pagina_margen, "seguridad": pagina_rls,
+             "sucursales": pagina_sucursales, "margen": pagina_margen, "conclusiones": pagina_conclusiones,
+             "seguridad": pagina_rls,
              "ficha_sucursal": pagina_ficha, "tooltip_detalle": pagina_tooltip}
     elegidas = [todas[k]() for k in (solo or todas)]
     escribir(elegidas)
