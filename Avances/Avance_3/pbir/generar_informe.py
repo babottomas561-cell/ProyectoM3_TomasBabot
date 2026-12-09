@@ -552,7 +552,7 @@ def pagina_clientes():
 
     y2 = y + 84 + GAP
     h2 = 250
-    w_a = 400
+    w_a = 600
     p.agregar("barras_edad_genero", "clusteredColumnChart", X0, y2, w_a, h2,
               query={"Category": [C("Clientes", "RangoEdad")], "Series": [C("Clientes", "Género")],
                      "Y": [M("Ventas Netas")]},
@@ -566,7 +566,7 @@ def pagina_clientes():
                      "Values": [M("Cantidad Facturas")]},
               objects={**estilo_matriz(),
                        "grid": props(gridVertical=lit(True), gridVerticalColor=color(BLANCO), gridHorizontal=lit(True),
-                                     gridHorizontalColor=color(BLANCO), rowPadding=lit(0), textSize=lit(7)),
+                                     gridHorizontalColor=color(BLANCO), rowPadding=lit(0), textSize=lit(8)),
                        "values": [{"properties": {
                            "backColor": {"solid": {"color": {"expr": {"FillRule": {
                                "Input": {"Measure": {"Expression": {"SourceRef": {"Entity": "Medidas"}},
