@@ -103,9 +103,12 @@ let
     NumericosEnCero = Table.ReplaceValue(Tipos, null, 0, Replacer.ReplaceValue, {
         "Descuento", "Cantidad2", "PrecioUnitario2", "Subtotal2",
         "Cantidad3", "PrecioUnitario3", "Subtotal3"}),
+    // Table.ReplaceValue pierde el tipo entero: vuelvo a declarar las cantidades como Int64
+    CantidadesEnteras = Table.TransformColumnTypes(NumericosEnCero, {
+        {"Cantidad2", Int64.Type}, {"Cantidad3", Int64.Type}}),
 
     // 12. Columnas derivadas para el análisis
-    ConAnio = Table.AddColumn(NumericosEnCero, "Anio", each Date.Year([FechaVenta]), Int64.Type),
+    ConAnio = Table.AddColumn(CantidadesEnteras, "Anio", each Date.Year([FechaVenta]), Int64.Type),
     ConMes = Table.AddColumn(ConAnio, "Mes", each Date.Month([FechaVenta]), Int64.Type),
     ConAnioMes = Table.AddColumn(ConMes, "AnioMes", each Date.ToText([FechaVenta], "yyyy-MM"), type text),
     ConHora = Table.AddColumn(ConAnioMes, "Hora", each Time.Hour([HoraVenta]), Int64.Type),
