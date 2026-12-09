@@ -1,0 +1,7 @@
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+
+# Base SQLite de prueba (se regenera con el notebook del Avance 2)
+Avances/Avance_2/techcore.db
