@@ -415,7 +415,7 @@ def pagina_resumen():
               query={"Category": [C("Ciudades", "NombreCiudad")], "Latitude": [C("Ciudades", "Latitud")],
                      "Longitude": [C("Ciudades", "Longitud")], "Size": [M("Ventas Netas")]},
               objects={"bubbleLayer": props(bubbleRadius=lit(10)),
-                       "categoryLabels": props(show=lit(True), fontSize=lit(9), color=color(TEXTO)),
+                       "categoryLabels": props(show=lit(False)),
                        # Nombres de propiedades leídos de lo que guarda Power BI al apagar las opciones en edición
                        "mapControls": props(showLabels=lit(False), showStylePicker=lit(False),
                                             showNavigationControls=lit(False), pitch=lit(False),
