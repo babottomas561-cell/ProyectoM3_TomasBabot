@@ -298,11 +298,13 @@ def riel(p, activa, filtros=True):
                             "leftMargin": lit(10)}},
             {"properties": {"fontColor": color("#CBD5E1"), "fontSize": lit(9), "fontFamily": lit(FUENTE),
                             "horizontalAlignment": lit("left"), "leftMargin": lit(10)}, "selector": {"id": "default"}},
-            {"properties": {"fontColor": color(BLANCO), "fontFamily": lit(FUENTE_B)}, "selector": {"id": "selected"}},
+            {"properties": {"fontColor": color(BLANCO), "fontFamily": lit(FUENTE_B), "fontSize": lit(9)}, "selector": {"id": "selected"}},
+            {"properties": {"fontColor": color(BLANCO)}, "selector": {"id": "hover"}},
         ],
         "outline": props(show=lit(False)),
         "shape": props(tileShape=lit("rectangleRounded"), roundEdge=lit(6)),
         "layout": props(orientation=lit(1), cellPadding=lit(4), rowCount=lit(6)),
+        "pages": props(showHiddenPages=lit(False), showTooltipPages=lit(False)),
     }
     vco = {"background": props(show=lit(False)), "border": props(show=lit(False)),
            "dropShadow": props(show=lit(False)), "title": props(show=lit(False)),
@@ -560,11 +562,11 @@ def pagina_clientes():
 
     w_b = XF - X0 - w_a - GAP
     p.agregar("mapa_calor", "pivotTable", X0 + w_a + GAP, y2, w_b, h2 + GAP + (ALTO - y2 - h2 - GAP - 12),
-              query={"Rows": [C("Calendario", "DiaSemana")], "Columns": [C("Facturas", "HoraDia")],
+              query={"Rows": [C("Facturas", "HoraDia")], "Columns": [C("Calendario", "DiaSemana")],
                      "Values": [M("Cantidad Facturas")]},
               objects={**estilo_matriz(),
                        "grid": props(gridVertical=lit(True), gridVerticalColor=color(BLANCO), gridHorizontal=lit(True),
-                                     gridHorizontalColor=color(BLANCO), rowPadding=lit(6), textSize=lit(8)),
+                                     gridHorizontalColor=color(BLANCO), rowPadding=lit(0), textSize=lit(7)),
                        "values": [{"properties": {
                            "backColor": {"solid": {"color": {"expr": {"FillRule": {
                                "Input": {"Measure": {"Expression": {"SourceRef": {"Entity": "Medidas"}},
@@ -578,7 +580,7 @@ def pagina_clientes():
                                         "metadata": "Medidas.Cantidad Facturas"}}],
                        "subTotals": props(rowSubtotals=lit(False), columnSubtotals=lit(False))},
               vco=contenedor("Mapa de calor: facturas por día y hora",
-                             subtitulo="Más oscuro = más ventas · hora del día en columnas (0 a 23)"))
+                             subtitulo="Más oscuro = más facturas · filas: hora del día (0 a 23) · columnas: día de la semana"))
 
     y3 = y2 + h2 + GAP
     h3 = ALTO - y3 - 12
@@ -663,8 +665,12 @@ def pagina_margen():
         "selection": props(singleSelect=lit(True), selectAllCheckboxEnabled=lit(False)),
         "general": props(orientation=lit(1)),
     }
-    p.agregar("seg_costo", "slicer", X0, y, w_s, 172, query={"Values": [C("Costo Estimado", "Costo Estimado")]},
+    p.agregar("seg_costo", "slicer", X0, y, w_s, 80, query={"Values": [C("Costo Estimado", "Costo Estimado")]},
               objects=seg, vco=contenedor("Costo supuesto (% del precio de lista)", padding=6))
+    texto(p, "nota_costo", X0, y + 92, w_s, 80, [
+        [("Supuesto de trabajo", 9, TEXTO, True)],
+        [("El costo de cada equipo se estima como un % del precio de lista (75 % por defecto, rango 50 a 90 %). "
+          "Es un escenario, no un dato del dataset.", 8, TEXTO_2, False)]], fondo=BLANCO)
 
     w = (XF - X0 - w_s - 4 * GAP) / 4
     x = X0 + w_s + GAP
