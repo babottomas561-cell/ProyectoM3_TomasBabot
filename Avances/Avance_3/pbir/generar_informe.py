@@ -185,16 +185,13 @@ def con_tooltip(vco, pagina="tooltip_detalle"):
 def boton_volver(p, x, y, w, h):
     sel = {"id": "default"}
     objs = {
-        "text": [{"properties": {"show": lit(True), "text": lit("Volver"), "fontColor": color(BLANCO),
+        "text": [{"properties": {"show": lit(True), "text": lit("← Volver"), "fontColor": color(BLANCO),
                   "fontSize": lit(9), "fontFamily": lit(FUENTE_B), "horizontalAlignment": lit("center")}},
-                 {"properties": {"show": lit(True), "text": lit("Volver"), "fontColor": color(BLANCO),
+                 {"properties": {"show": lit(True), "text": lit("← Volver"), "fontColor": color(BLANCO),
                   "fontSize": lit(9), "fontFamily": lit(FUENTE_B), "horizontalAlignment": lit("center")}, "selector": sel}],
         "fill": [{"properties": {"show": lit(True), "fillColor": color(AZUL), "transparency": lit(0)}, "selector": sel}],
         "outline": [{"properties": {"show": lit(False)}, "selector": sel}],
-        "icon": [{"properties": {"show": lit(True), "shapeType": lit("back"), "lineColor": color(BLANCO),
-                                 "lineWeight": lit(2), "iconPlacement": lit("left")}},
-                 {"properties": {"show": lit(True), "shapeType": lit("back"), "lineColor": color(BLANCO),
-                                 "lineWeight": lit(2), "iconPlacement": lit("left")}, "selector": sel}],
+        "icon": [{"properties": {"show": lit(False)}}, {"properties": {"show": lit(False)}, "selector": sel}],
     }
     vco = {"background": props(show=lit(False)), "border": props(show=lit(False)),
            "dropShadow": props(show=lit(False)), "title": props(show=lit(False)),
