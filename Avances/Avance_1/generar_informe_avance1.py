@@ -98,14 +98,14 @@ def pagina_calidad():
     cuenta = agregado("Ventas", "FacturaID", CONTEO, "Facturas")
     tablas = [
         ("t_ciudad", [columna("Ventas", "CiudadNombre", "Ciudad"), columna("Ventas", "SucursalNombre", "Sucursal")],
-         "Ciudades y sucursales normalizadas"),
-        ("t_marca", [columna("Ventas", "ProductoMarca1", "Marca (producto 1)")], "Marcas normalizadas"),
+         "Ciudad y sucursal"),
+        ("t_marca", [columna("Ventas", "ProductoMarca1", "Marca (producto 1)")], "Marcas"),
         ("t_pago", [columna("Ventas", "MetodoPago", "Método de pago")], "Métodos de pago"),
     ]
     for i, (n, cols, titulo) in enumerate(tablas):
         visual(p, n, "tableEx", x + i * (w_t + GAP), y2, w_t, h_t, {"Values": cols + [dict(cuenta)]},
                {**g.estilo_matriz(), "total": g.props(totals=g.lit(True))},
-               g.contenedor(titulo), orden=(cuenta, "Descending"))
+               g.contenedor(titulo))
 
     # Facturas por año, para mostrar el rango de fechas que quedó
     y3 = y2 + h_t + GAP
