@@ -393,6 +393,7 @@ def pagina_resumen():
 
     # Tendencia mensual: venta actual vs año anterior
     y2 = y + 84 + GAP
+    H2 = 226  # fila media; deja lugar para las 10 marcas abajo
     w_line = 430
     w_mapa = 300
     objs = {**ejes_estilo(unidades=1000000000), **leyenda(show=False), **colores_serie(AZUL),
@@ -404,7 +405,7 @@ def pagina_resumen():
     objs["labels"] = props(show=lit(True), color=color(TEXTO), fontSize=lit(8), fontFamily=lit(FUENTE),
                            labelDisplayUnits=lit(1000000000), labelPrecision=lit(1),
                            labelPosition=lit("Under"), labelDensity=lit(60))
-    p.agregar("linea_tendencia", "areaChart", X0, y2, w_line, 250,
+    p.agregar("linea_tendencia", "areaChart", X0, y2, w_line, H2,
               query={"Category": [H("Calendario", "Jerarquía Fecha", "Año"), H("Calendario", "Jerarquía Fecha", "Trimestre"),
                                   H("Calendario", "Jerarquía Fecha", "Mes")],
                      "Y": [M("Venta Promedio Mensual")]},
@@ -413,7 +414,7 @@ def pagina_resumen():
 
     # Ranking de sucursales (el visual de mapa está deshabilitado en el inquilino)
     # Mapa de burbujas por ciudad (Azure Maps, con latitud y longitud del modelo)
-    p.agregar("mapa_ciudades", "azureMap", X0 + w_line + GAP, y2, w_mapa, 250,
+    p.agregar("mapa_ciudades", "azureMap", X0 + w_line + GAP, y2, w_mapa, H2,
               query={"Category": [C("Ciudades", "NombreCiudad")], "Latitude": [C("Ciudades", "Latitud")],
                      "Longitude": [C("Ciudades", "Longitud")], "Size": [M("Ventas Netas")]},
               objects={"bubbleLayer": props(bubbleRadius=lit(10)),
@@ -425,7 +426,7 @@ def pagina_resumen():
                                             centerLongitude=lit(-75.15))},
               vco=con_tooltip(contenedor("Mapa de ventas por ciudad", subtitulo="Norte Medellín · este Bogotá · centro Pereira · sur Cali")))
     x_suc = X0 + w_line + GAP + w_mapa + GAP
-    p.agregar("barras_sucursal", "clusteredBarChart", x_suc, y2, XF - x_suc, 250,
+    p.agregar("barras_sucursal", "clusteredBarChart", x_suc, y2, XF - x_suc, H2,
               query={"Category": [C("Sucursales", "NombreSucursal")], "Y": [M("Ventas Netas")]},
               objects={**ejes_estilo(valores=False), **etiquetas(), "valueAxis": props(show=lit(False)),
                        **leyenda(show=False),
@@ -441,7 +442,7 @@ def pagina_resumen():
               orden=(M("Ventas Netas"), "Descending"))
 
     # Fila inferior: marcas, métodos de pago, categorías
-    y3 = y2 + 250 + GAP
+    y3 = y2 + H2 + GAP
     h3 = ALTO - y3 - 12
     w3 = (XF - X0 - 2 * GAP) / 3
     p.agregar("barras_marca", "clusteredBarChart", X0, y3, w3, h3,
