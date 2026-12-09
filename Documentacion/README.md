@@ -135,7 +135,7 @@ Tres decisiones importantes sobre los KPIs:
 
 El informe tiene siete páginas visibles con el mismo diseño: panel lateral oscuro con navegación, botón para limpiar filtros y cinco segmentadores sincronizados en todas las páginas (rango de fechas, ciudad, marca, método de pago y rango de edad). El título de cada página cambia según los filtros. Usé una paleta corta con un color por tema y formato de moneda colombiana en miles de millones.
 
-**Resumen ejecutivo:** KPIs, tendencia mensual, mapa de ventas por ciudad, sucursales, marcas, métodos de pago y categorías.
+**Resumen ejecutivo:** KPIs, línea de tiempo de ventas, mapa de ventas por ciudad, sucursales, marcas, métodos de pago y categorías. La línea de tiempo usa la jerarquía Fecha: abre por año y con las flechas de exploración (drill down) baja a trimestre y a mes, así se ve la evolución mensual.
 ![Resumen ejecutivo](img/01_resumen.png)
 
 **Productos y marcas:** matriz jerárquica categoría, marca y producto con ranking, Pareto de productos, treemap de categorías y dispersión precio contra unidades.

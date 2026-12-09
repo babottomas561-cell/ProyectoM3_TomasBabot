@@ -301,8 +301,8 @@ def readme():
             "botón para limpiar filtros y cinco segmentadores sincronizados en todas las páginas (rango de fechas, "
             "ciudad, marca, método de pago y rango de edad). El título de cada página cambia según los filtros. "
             "Usé una paleta corta con un color por tema y formato de moneda colombiana en miles de millones."),
-          imagen("01_resumen.png", "Resumen ejecutivo: KPIs, tendencia mensual, mapa de ventas por ciudad, sucursales, "
-                 "marcas, métodos de pago y categorías."),
+          imagen("01_resumen.png", "Resumen ejecutivo: KPIs, línea de tiempo (abre por año y con drill down baja a "
+                 "trimestre y mes), mapa por ciudad, sucursales, marcas, métodos de pago y categorías."),
           imagen("02_productos.png", "Productos y marcas: matriz jerárquica categoría, marca y producto con ranking, "
                  "Pareto de productos, treemap de categorías y dispersión precio contra unidades."),
           imagen("03_clientes.png", "Clientes y canales: recurrencia, edad, mezcla por género y rango, método de pago "
