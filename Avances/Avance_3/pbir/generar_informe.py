@@ -570,7 +570,7 @@ def pagina_clientes():
 
     y2 = y + 84 + GAP
     h2 = 250
-    w_a = 600
+    w_a = 550
     p.agregar("barras_edad_genero", "clusteredColumnChart", X0, y2, w_a, h2,
               query={"Category": [C("Clientes", "RangoEdad")], "Series": [C("Clientes", "Género")],
                      "Y": [M("Ventas Netas")]},
@@ -598,7 +598,7 @@ def pagina_clientes():
                                         "metadata": "Medidas.Cantidad Facturas"}}],
                        "subTotals": props(rowSubtotals=lit(False), columnSubtotals=lit(False))},
               vco=contenedor("Mapa de calor: facturas por día y hora",
-                             subtitulo="Más oscuro = más facturas · filas: hora del día (0 a 23) · columnas: día de la semana"))
+                             subtitulo="Más oscuro = más facturas · hora del día (0 a 23) por día de la semana"))
 
     y3 = y2 + h2 + GAP
     h3 = ALTO - y3 - 12
