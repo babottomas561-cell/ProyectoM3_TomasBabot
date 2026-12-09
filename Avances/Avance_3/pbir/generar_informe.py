@@ -187,7 +187,7 @@ def rectangulo(p, nombre, x, y, w, h, relleno, radio=0):
 
 
 def tarjeta(p, nombre, x, y, w, h, medida, etiqueta, acento=AZUL, unidades="Auto", decimales=None):
-    labels = dict(color=color(TEXTO), fontSize=lit(22), fontFamily=lit(FUENTE_B), labelDisplayUnits=lit(
+    labels = dict(color=color(TEXTO), fontSize=lit(19), fontFamily=lit(FUENTE_B), labelDisplayUnits=lit(
         {"Auto": 0, "Miles": 1000, "Millones": 1000000, "MilesMillones": 1000000000, "Ninguna": 1}[unidades]))
     if decimales is not None:
         labels["labelPrecision"] = lit(decimales)
@@ -223,9 +223,9 @@ def boton_limpiar(p, x, y, w, h):
     sel = {"id": "default"}
     objs = {
         "text": [{"properties": {"show": lit(True), "text": lit("Limpiar filtros"), "fontColor": color("#93C5FD"),
-                                 "fontSize": lit(8), "fontFamily": lit(FUENTE_B), "horizontalAlignment": lit("right")},
+                                 "fontSize": lit(8), "fontFamily": lit(FUENTE_B), "horizontalAlignment": lit("center")},
                   "selector": sel}],
-        "fill": [{"properties": {"show": lit(False)}, "selector": sel}],
+        "fill": [{"properties": {"show": lit(True), "fillColor": color(NAVY_2), "transparency": lit(0)}, "selector": sel}],
         "outline": [{"properties": {"show": lit(False)}, "selector": sel}],
         "icon": [{"properties": {"show": lit(False)}, "selector": sel}],
     }
@@ -270,15 +270,15 @@ def riel(p, activa, filtros=True):
         texto(p, "riel_filtros", 14, 306, 80, 20, [[("FILTROS", 8, "#94A3B8", True)]])
         boton_limpiar(p, 86, 306, RIEL - 98, 20)
         x, w = 12, RIEL - 24
-        segmentador(p, "seg_fecha", x, 330, w, 66, C("Calendario", "Fecha"), "Rango de fechas", modo="Between")
+        segmentador(p, "seg_fecha", x, 330, w, 84, C("Calendario", "Fecha"), "Rango de fechas", modo="Between")
         defs = [("seg_ciudad", C("Ciudades", "NombreCiudad"), "Ciudad"),
                 ("seg_marca", C("Productos", "Marca"), "Marca"),
                 ("seg_pago", C("Facturas", "MetodoPago"), "Método de pago"),
                 ("seg_edad", C("Clientes", "RangoEdad"), "Rango de edad")]
-        y = 402
+        y = 420
         for nombre, ref, titulo in defs:
             segmentador(p, nombre, x, y, w, 50, ref, titulo)
-            y += 56
+            y += 54
     texto(p, "riel_pie", 14, ALTO - 50, RIEL - 20, 44, [
         [("DataVision Analytics · Henry M3", 7, "#94A3B8", True)],
         [("Fuente: ventas.csv (30.000 ventas)", 7, "#64748B", False)],
@@ -346,25 +346,23 @@ def pagina_resumen():
     # Tendencia mensual: venta actual vs año anterior
     y2 = y + 84 + GAP
     w_line = 640
-    objs = {**ejes_estilo(unidades=1000000000), **leyenda(),
-            "dataPoint": [{"properties": {"fill": color(AZUL)}, "selector": {"metadata": "Medidas.Ventas Netas"}},
-                          {"properties": {"fill": color("#94A3B8")},
-                           "selector": {"metadata": "Medidas.Ventas Año Anterior"}}],
-            "lineStyles": [{"properties": {"strokeWidth": lit(3), "lineStyle": lit("solid"), "showMarker": lit(False)},
-                            "selector": {"metadata": "Medidas.Ventas Netas"}},
-                           {"properties": {"strokeWidth": lit(2), "lineStyle": lit("dashed")},
-                            "selector": {"metadata": "Medidas.Ventas Año Anterior"}}]}
-    p.agregar("linea_tendencia", "lineChart", X0, y2, w_line, 250,
+    objs = {**ejes_estilo(unidades=1000000000), **leyenda(show=False), **colores_serie(AZUL),
+            **etiquetas(unidades=1000000000, decimales=1, size=8, col=TEXTO),
+            "lineStyles": props(strokeWidth=lit(3), showMarker=lit(True), markerSize=lit(5), shadeArea=lit(True),
+                                areaTransparency=lit(85)),
+            "valueAxis": props(show=lit(False), start=lit(0))}
+    p.agregar("linea_tendencia", "areaChart", X0, y2, w_line, 250,
               query={"Category": [H("Calendario", "Jerarquía Fecha", "Año"), H("Calendario", "Jerarquía Fecha", "Trimestre"),
                                   H("Calendario", "Jerarquía Fecha", "Mes")],
-                     "Y": [M("Ventas Netas"), M("Ventas Año Anterior")]},
-              objects=objs, vco=contenedor("Evolución de las ventas netas",
-                                           subtitulo="Línea punteada = año anterior · 2014 y 2025 son años parciales · bajá a trimestre y mes con las flechas"))
+                     "Y": [M("Venta Promedio Mensual")]},
+              objects=objs, vco=contenedor("Venta promedio mensual por año",
+                                           subtitulo="Miles de millones de COP · promedio por mes para comparar años parciales (2014 y 2025) · bajá a trimestre y mes con las flechas"))
 
     # Ranking de sucursales (el visual de mapa está deshabilitado en el inquilino)
     p.agregar("barras_sucursal", "clusteredBarChart", X0 + w_line + GAP, y2, XF - X0 - w_line - GAP, 250,
               query={"Category": [C("Sucursales", "NombreSucursal")], "Y": [M("Ventas Netas")]},
               objects={**ejes_estilo(valores=False), **etiquetas(), "valueAxis": props(show=lit(False)),
+                       **leyenda(show=False),
                        "dataPoint": [{"properties": {"fill": {"solid": {"color": {"expr": {"FillRule": {
                            "Input": {"Measure": {"Expression": {"SourceRef": {"Entity": "Medidas"}},
                                                  "Property": "Ventas Netas"}},
@@ -386,15 +384,13 @@ def pagina_resumen():
                        "valueAxis": props(show=lit(False))},
               vco=contenedor("Ventas netas por marca", subtitulo="Miles de millones de COP"),
               orden=(M("Ventas Netas"), "Descending"))
-    p.agregar("dona_pago", "donutChart", X0 + w3 + GAP, y3, w3, h3,
-              query={"Category": [C("Facturas", "MetodoPago")], "Y": [M("Ventas Netas")]},
-              objects={**leyenda(pos="Right"),
-                       "labels": props(show=lit(True), labelStyle=lit("Percent of total"), color=color(TEXTO_2),
-                                       fontSize=lit(8)),
-                       "slices": props(innerRadiusRatio=lit(62)),
-                       "centerLabel": props(show=lit(False))},
-              vco=contenedor("Participación por método de pago", subtitulo="% de la venta neta"))
-    p.agregar("barras_categoria", "clusteredColumnChart", X0 + 2 * (w3 + GAP), y3, w3, h3,
+    p.agregar("barras_pago", "clusteredBarChart", X0 + w3 + GAP, y3, w3, h3,
+              query={"Category": [C("Facturas", "MetodoPago")], "Y": [M("% Participación")]},
+              objects={**ejes_estilo(valores=False), **colores_serie(VIOLETA), "valueAxis": props(show=lit(False)),
+                       "labels": props(show=lit(True), color=color(TEXTO_2), fontSize=lit(8), labelPrecision=lit(1))},
+              vco=contenedor("Participación por método de pago", subtitulo="% de la venta neta"),
+              orden=(M("% Participación"), "Descending"))
+    p.agregar("barras_categoria", "clusteredBarChart", X0 + 2 * (w3 + GAP), y3, w3, h3,
               query={"Category": [C("Productos", "Categoria")], "Y": [M("Ventas Netas")]},
               objects={**ejes_estilo(valores=False), **etiquetas(), **colores_serie(TURQUESA),
                        "valueAxis": props(show=lit(False))},
