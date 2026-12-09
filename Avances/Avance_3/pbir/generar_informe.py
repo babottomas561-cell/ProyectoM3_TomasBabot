@@ -684,7 +684,7 @@ def pagina_margen():
         "general": props(orientation=lit(1)),
     }
     p.agregar("seg_costo", "slicer", X0, y, w_s, 80, query={"Values": [C("Costo Estimado", "Costo Estimado")]},
-              objects=seg, vco=contenedor("Costo supuesto (% del precio de lista)", padding=6))
+              objects=seg, vco=contenedor("Costo supuesto", padding=6))
     texto(p, "nota_costo", X0, y + 92, w_s, 80, [
         [("Supuesto de trabajo", 9, TEXTO, True)],
         [("El costo de cada equipo se estima como un % del precio de lista (75 % por defecto, rango 50 a 90 %). "
@@ -716,8 +716,12 @@ def pagina_margen():
                                       "selector": {"metadata": "Medidas.Descuentos Otorgados"}},
                                      {"properties": {"fill": color(NAVY)},
                                       "selector": {"metadata": "Medidas.% Descuento"}}],
-                       "lineStyles": props(strokeWidth=lit(3), showMarker=lit(True))},
-              vco=contenedor("Descuentos por año", subtitulo="Barras: pesos descontados (millones) · Línea: % sobre precio de lista"))
+                       "lineStyles": props(strokeWidth=lit(3), showMarker=lit(True), lineChartType=lit("straight"))},
+              vco=contenedor("Descuentos por año", subtitulo="Barras: pesos descontados (millones) · Línea: % sobre precio de lista (eje derecho desde 0)"))
+    # Eje secundario desde 0: con un eje de 2,3 % a 2,7 % la línea exageraba variaciones de 0,2 puntos
+    combo = p.visuales[-1]["visual"]["objects"]
+    combo["valueAxis"][0]["properties"].update({"secStart": lit(0), "secEnd": lit(0.04), "secShow": lit(True),
+                                                "secLabelDisplayUnits": lit(0)})
     p.agregar("barras_margen_cat", "clusteredBarChart", X0 + w_a + GAP, y2, XF - X0 - w_a - GAP, h2,
               query={"Category": [C("Productos", "Categoria")],
                      "Y": [M("Margen Bruto Simulado", "Costo Estimado"), M("Descuentos Otorgados")]},
