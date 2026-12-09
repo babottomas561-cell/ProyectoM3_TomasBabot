@@ -315,12 +315,12 @@ def riel(p, activa, filtros=True):
         texto(p, "riel_filtros", 14, 334, 80, 20, [[("FILTROS", 8, "#94A3B8", True)]])
         boton_limpiar(p, 78, 333, RIEL - 90, 22)
         x, w = 12, RIEL - 24
-        segmentador(p, "seg_fecha", x, 358, w, 80, C("Calendario", "Fecha"), "Rango de fechas", modo="Between")
+        segmentador(p, "seg_fecha", x, 358, w, 86, C("Calendario", "Fecha"), "Rango de fechas", modo="Between")
         defs = [("seg_ciudad", C("Ciudades", "NombreCiudad"), "Ciudad"),
                 ("seg_marca", C("Productos", "Marca"), "Marca"),
                 ("seg_pago", C("Facturas", "MetodoPago"), "Método de pago"),
                 ("seg_edad", C("Clientes", "RangoEdad"), "Rango de edad")]
-        y = 444
+        y = 450
         for nombre, ref, titulo in defs:
             segmentador(p, nombre, x, y, w, 48, ref, titulo)
             y += 52
@@ -784,10 +784,10 @@ def pagina_rls():
 def bloque_lista(p, nombre, x, y, w, h, titulo, acento, items):
     """Caja blanca con franja de color arriba y una lista numerada de (titular, detalle)."""
     rectangulo(p, nombre + "_franja", x, y, w, 4, acento, radio=2)
-    corridas = [[(titulo, 12, TEXTO, True)], [("", 4, TEXTO, False)]]
+    corridas = [[(titulo, 14, TEXTO, True)], [("", 8, TEXTO, False)]]
     for i, (titular, detalle) in enumerate(items, 1):
-        corridas.append([(f"{i}. {titular} ", 9.5, TEXTO, True), (detalle, 9, TEXTO_2, False)])
-        corridas.append([("", 4, TEXTO, False)])
+        corridas.append([(f"{i}. {titular} ", 11, TEXTO, True), (detalle, 10.5, TEXTO_2, False)])
+        corridas.append([("", 8, TEXTO, False)])
     texto(p, nombre, x, y + 4, w, h - 4, corridas, fondo=BLANCO, padding=14)
 
 
