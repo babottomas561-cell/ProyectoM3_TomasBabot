@@ -78,27 +78,27 @@ def pagina_calidad():
         [("Qué hice en Power Query", 13, g.TEXTO, True)],
         [("", 5, g.TEXTO, False)],
         [("1. Renombré las 30 columnas a un estándar en español sin guiones bajos (VentaID → FacturaID, "
-          "Cliente_Nombre → ClienteNombre, NombreProducto1 → ProductoNombre1).", 10, g.TEXTO_2, False)],
-        [("", 4, g.TEXTO, False)],
-        [("2. Tipos: fecha como date, hora como time, cantidades enteras, precios y montos decimales.", 10, g.TEXTO_2, False)],
-        [("", 4, g.TEXTO, False)],
-        [("3. Duplicados: 30.307 filas → 307 facturas repetidas exactas eliminadas → 30.000.", 10, g.TEXTO_2, False)],
-        [("", 4, g.TEXTO, False)],
-        [("4. Sucursales: 20 variantes de escritura → 6 sucursales.", 10, g.TEXTO_2, False)],
-        [("", 4, g.TEXTO, False)],
-        [("5. Ciudades: 13 variantes y 435 vacías → 4 ciudades (la ciudad vacía se deduce de la sucursal).", 10, g.TEXTO_2, False)],
-        [("", 4, g.TEXTO, False)],
-        [("6. Marcas: 20 variantes con errores (Lenvo, HPP, Aple, Samsng, Microsofft...) → 10 marcas.", 10, g.TEXTO_2, False)],
-        [("", 4, g.TEXTO, False)],
-        [("7. Método de pago vacío (1.447) → \"No especificado\". Textos vacíos de cliente → \"No especificado\".", 10, g.TEXTO_2, False)],
-        [("", 4, g.TEXTO, False)],
-        [("8. Descuento vacío (6.014) → 0: en esas facturas el total ya era igual a la suma de subtotales.", 10, g.TEXTO_2, False)],
-        [("", 4, g.TEXTO, False)],
+          "Cliente_Nombre → ClienteNombre, NombreProducto1 → ProductoNombre1).", 9.5, g.TEXTO_2, False)],
+        [("", 2, g.TEXTO, False)],
+        [("2. Tipos: fecha como date, hora como time, cantidades enteras, precios y montos decimales.", 9.5, g.TEXTO_2, False)],
+        [("", 2, g.TEXTO, False)],
+        [("3. Duplicados: 30.307 filas → 307 facturas repetidas exactas eliminadas → 30.000.", 9.5, g.TEXTO_2, False)],
+        [("", 2, g.TEXTO, False)],
+        [("4. Sucursales: 20 variantes de escritura → 6 sucursales.", 9.5, g.TEXTO_2, False)],
+        [("", 2, g.TEXTO, False)],
+        [("5. Ciudades: 13 variantes y 435 vacías → 4 ciudades (la ciudad vacía se deduce de la sucursal).", 9.5, g.TEXTO_2, False)],
+        [("", 2, g.TEXTO, False)],
+        [("6. Marcas: 20 variantes con errores (Lenvo, HPP, Aple, Samsng, Microsofft...) → 10 marcas.", 9.5, g.TEXTO_2, False)],
+        [("", 2, g.TEXTO, False)],
+        [("7. Método de pago vacío (1.447) → \"No especificado\". Textos vacíos de cliente → \"No especificado\".", 9.5, g.TEXTO_2, False)],
+        [("", 2, g.TEXTO, False)],
+        [("8. Descuento vacío (6.014) → 0: en esas facturas el total ya era igual a la suma de subtotales.", 9.5, g.TEXTO_2, False)],
+        [("", 2, g.TEXTO, False)],
         [("9. Columnas derivadas: Anio, Mes, AnioMes, Hora, RangoEdad, CantidadProductos, UnidadesTotales, "
-          "VentaBruta y MontoDescuento.", 10, g.TEXTO_2, False)],
-        [("", 4, g.TEXTO, False)],
-        [("10. Controles: cantidad × precio = subtotal y VentaBruta − MontoDescuento = TotalVenta en las 30.000 facturas.", 10, g.TEXTO_2, False)],
-        [("", 4, g.TEXTO, False)],
+          "VentaBruta y MontoDescuento.", 9.5, g.TEXTO_2, False)],
+        [("", 2, g.TEXTO, False)],
+        [("10. Controles: cantidad × precio = subtotal y VentaBruta − MontoDescuento = TotalVenta en las 30.000 facturas.", 9.5, g.TEXTO_2, False)],
+        [("", 2, g.TEXTO, False)],
     ], fondo=g.BLANCO, padding=10)
 
     # Tablas de valores normalizados
@@ -114,7 +114,7 @@ def pagina_calidad():
     ]
     for i, (n, cols, titulo) in enumerate(tablas):
         visual(p, n, "tableEx", x + i * (w_t + GAP), y2, w_t, h_t, {"Values": cols},
-               {**g.estilo_matriz(), "total": g.props(totals=g.lit(True))},
+               {**g.estilo_matriz(), "total": g.props(totals=g.lit(False))},
                g.contenedor(titulo))
 
     # Facturas por año, para mostrar el rango de fechas que quedó
