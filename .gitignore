@@ -3,8 +3,5 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 
-# Base SQLite de prueba (se regenera con el notebook del Avance 2)
-Avances/Avance_2/techcore.db
-
 # Carpeta temporal del informe PBIR (se regenera con generar_informe.py)
 Avances/Avance_3/pbir/informe/
