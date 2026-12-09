@@ -37,8 +37,8 @@ X0 = RIEL + 16      # inicio del contenido
 XF = ANCHO - 16     # fin del contenido
 GAP = 12
 
-FUENTE = "Segoe UI"
-FUENTE_B = "Segoe UI Semibold"
+FUENTE = "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif"
+FUENTE_B = "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif"
 
 
 # ---------------------------------------------------------------------------
@@ -50,7 +50,7 @@ def lit(v):
         return {"expr": {"Literal": {"Value": "true" if v else "false"}}}
     if isinstance(v, (int, float)):
         return {"expr": {"Literal": {"Value": f"{v}D"}}}
-    return {"expr": {"Literal": {"Value": f"'{v}'"}}}
+    return {"expr": {"Literal": {"Value": "'" + str(v).replace("'", "''") + "'"}}}
 
 
 def color(c):
@@ -95,7 +95,7 @@ def proyecciones(refs, activa=True):
     for i, r in enumerate(refs):
         f, q, n = campo(r)
         p = {"field": f, "queryRef": q, "nativeQueryRef": n}
-        if r[0] != "measure" and activa:
+        if r[0] != "measure" and activa and (r[0] != "level" or i == 0):
             p["active"] = True
         out.append(p)
     return {"projections": out}
@@ -117,6 +117,8 @@ def contenedor(titulo=None, fondo=BLANCO, borde=True, sombra=True, radio=10, pad
         if subtitulo:
             o["subTitle"] = props(show=lit(True), text=lit(subtitulo), fontColor=color(TEXTO_2), fontSize=lit(8),
                                   fontFamily=lit(FUENTE))
+        else:
+            o["subTitle"] = props(show=lit(False))
     else:
         o["title"] = props(show=lit(False))
     return o
@@ -174,8 +176,9 @@ def texto(p, nombre, x, y, w, h, corridas, fondo=None, align="left"):
 def rectangulo(p, nombre, x, y, w, h, relleno, radio=0):
     objs = {
         "shape": props(tileShape=lit("rectangleRounded" if radio else "rectangle"), roundEdge=lit(radio)),
-        "fill": props(show=lit(True), fillColor=color(relleno), transparency=lit(0)),
-        "outline": props(show=lit(False)),
+        "fill": [{"properties": {"show": lit(True), "fillColor": color(relleno), "transparency": lit(0)},
+                  "selector": {"id": "default"}}],
+        "outline": [{"properties": {"show": lit(False)}, "selector": {"id": "default"}}],
     }
     vco = {"background": props(show=lit(False)), "border": props(show=lit(False)),
            "dropShadow": props(show=lit(False)), "title": props(show=lit(False)),
@@ -205,23 +208,42 @@ def tarjeta(p, nombre, x, y, w, h, medida, etiqueta, acento=AZUL, unidades="Auto
 def segmentador(p, nombre, x, y, w, h, ref, titulo, modo="Dropdown"):
     objs = {
         "data": props(mode=lit(modo)),
-        "header": props(show=lit(True), fontColor=color(TEXTO_2), textSize=lit(9), fontFamily=lit(FUENTE)),
-        "items": props(fontColor=color(TEXTO), textSize=lit(10), fontFamily=lit(FUENTE)),
+        "header": props(show=lit(True), fontColor=color(TEXTO_2), textSize=lit(8), fontFamily=lit(FUENTE)),
+        "items": props(fontColor=color(TEXTO), textSize=lit(9), fontFamily=lit(FUENTE)),
         "selection": props(selectAllCheckboxEnabled=lit(True), singleSelect=lit(False)),
     }
-    vco = contenedor(padding=4)
+    vco = contenedor(padding=2, sombra=False, radio=8)
+    vco["border"] = props(show=lit(False))
     p.agregar(nombre, "slicer", x, y, w, h, query={"Values": [ref]}, objects=objs, vco=vco)
     p.visuales[-1]["visual"]["query"]["queryState"]["Values"]["projections"][0]["displayName"] = titulo
 
 
-def riel(p, activa):
-    """Columna izquierda: marca, navegación entre páginas y pie."""
+def boton_limpiar(p, x, y, w, h):
+    """Botón que limpia todos los segmentadores de la página."""
+    sel = {"id": "default"}
+    objs = {
+        "text": [{"properties": {"show": lit(True), "text": lit("Limpiar filtros"), "fontColor": color("#93C5FD"),
+                                 "fontSize": lit(8), "fontFamily": lit(FUENTE_B), "horizontalAlignment": lit("right")},
+                  "selector": sel}],
+        "fill": [{"properties": {"show": lit(False)}, "selector": sel}],
+        "outline": [{"properties": {"show": lit(False)}, "selector": sel}],
+        "icon": [{"properties": {"show": lit(False)}, "selector": sel}],
+    }
+    vco = {"background": props(show=lit(False)), "border": props(show=lit(False)),
+           "dropShadow": props(show=lit(False)), "title": props(show=lit(False)),
+           "visualHeader": props(show=lit(False)),
+           "visualLink": props(show=lit(True), type=lit("ClearAllSlicers"))}
+    p.agregar("boton_limpiar", "actionButton", x, y, w, h, objects=objs, vco=vco)
+
+
+def riel(p, activa, filtros=True):
+    """Columna izquierda: marca, navegación entre páginas, filtros comunes y pie."""
     rectangulo(p, "riel_fondo", 0, 0, RIEL, ALTO, NAVY)
-    texto(p, "riel_marca", 16, 20, RIEL - 24, 64, [
-        [("TechCore", 20, BLANCO, True)],
+    texto(p, "riel_marca", 14, 16, RIEL - 20, 56, [
+        [("TechCore", 19, BLANCO, True)],
         [("Ventas Colombia · 2014 a 2025", 8, "#94A3B8", False)],
     ])
-    rectangulo(p, "riel_linea", 16, 92, RIEL - 32, 1, NAVY_2)
+    rectangulo(p, "riel_linea", 16, 76, RIEL - 32, 1, NAVY_2)
     objs = {
         "fill": [
             {"properties": {"show": lit(True), "fillColor": color(NAVY), "transparency": lit(0)}},
@@ -229,23 +251,37 @@ def riel(p, activa):
             {"properties": {"fillColor": color(NAVY_2)}, "selector": {"id": "hover"}},
         ],
         "text": [
-            {"properties": {"show": lit(True), "fontColor": color("#CBD5E1"), "fontSize": lit(10),
+            {"properties": {"show": lit(True), "fontColor": color("#CBD5E1"), "fontSize": lit(9),
                             "fontFamily": lit(FUENTE), "horizontalAlignment": lit("left"),
-                            "leftMargin": lit(12)}},
-            {"properties": {"fontColor": color(BLANCO), "bold": lit(True)}, "selector": {"id": "selected"}},
+                            "leftMargin": lit(10)}},
+            {"properties": {"fontColor": color(BLANCO), "fontFamily": lit(FUENTE_B)}, "selector": {"id": "selected"}},
         ],
         "outline": props(show=lit(False)),
         "shape": props(tileShape=lit("rectangleRounded"), roundEdge=lit(6)),
-        "layout": props(orientation=lit(1), cellPadding=lit(6), rowCount=lit(6)),
+        "layout": props(orientation=lit(1), cellPadding=lit(4), rowCount=lit(6)),
     }
     vco = {"background": props(show=lit(False)), "border": props(show=lit(False)),
            "dropShadow": props(show=lit(False)), "title": props(show=lit(False)),
            "visualHeader": props(show=lit(False))}
-    p.agregar("riel_navegacion", "pageNavigator", 12, 104, RIEL - 24, 300, objects=objs, vco=vco)
-    texto(p, "riel_pie", 16, ALTO - 70, RIEL - 24, 56, [
-        [("DataVision Analytics", 8, "#94A3B8", True)],
+    p.agregar("riel_navegacion", "pageNavigator", 10, 86, RIEL - 20, 204, objects=objs, vco=vco)
+
+    if filtros:
+        rectangulo(p, "riel_linea2", 16, 300, RIEL - 32, 1, NAVY_2)
+        texto(p, "riel_filtros", 14, 306, 80, 20, [[("FILTROS", 8, "#94A3B8", True)]])
+        boton_limpiar(p, 86, 306, RIEL - 98, 20)
+        x, w = 12, RIEL - 24
+        segmentador(p, "seg_fecha", x, 330, w, 66, C("Calendario", "Fecha"), "Rango de fechas", modo="Between")
+        defs = [("seg_ciudad", C("Ciudades", "NombreCiudad"), "Ciudad"),
+                ("seg_marca", C("Productos", "Marca"), "Marca"),
+                ("seg_pago", C("Facturas", "MetodoPago"), "Método de pago"),
+                ("seg_edad", C("Clientes", "RangoEdad"), "Rango de edad")]
+        y = 402
+        for nombre, ref, titulo in defs:
+            segmentador(p, nombre, x, y, w, 50, ref, titulo)
+            y += 56
+    texto(p, "riel_pie", 14, ALTO - 50, RIEL - 20, 44, [
+        [("DataVision Analytics · Henry M3", 7, "#94A3B8", True)],
         [("Fuente: ventas.csv (30.000 ventas)", 7, "#64748B", False)],
-        [("Proyecto Integrador M3 · Henry", 7, "#64748B", False)],
     ])
 
 
@@ -258,25 +294,9 @@ def encabezado(p, subtitulo):
     vco = {"background": props(show=lit(False)), "border": props(show=lit(False)),
            "dropShadow": props(show=lit(False)), "title": props(show=lit(False)),
            "visualHeader": props(show=lit(False)), "padding": props(top=lit(0), bottom=lit(0), left=lit(0), right=lit(0))}
-    p.agregar("titulo_dinamico", "card", X0 - 6, 8, 760, 36, query={"Values": [M("Título Dashboard")]},
+    p.agregar("titulo_dinamico", "card", X0, 10, XF - X0, 34, query={"Values": [M("Título Dashboard")]},
               objects=objs, vco=vco)
-    texto(p, "subtitulo", X0, 42, 760, 22, [[(subtitulo, 9, TEXTO_2, False)]])
-
-
-def fila_segmentadores(p, y=12, ciudades=True):
-    """Segmentadores comunes arriba a la derecha (fecha, ciudad, marca, método de pago, rango de edad)."""
-    w = 150
-    xs = XF - w
-    segmentador(p, "seg_fecha", xs, y, w, 52, C("Calendario", "Fecha"), "Rango de fechas", modo="Between")
-    defs = [("seg_pago", C("Facturas", "MetodoPago"), "Método de pago"),
-            ("seg_marca", C("Productos", "Marca"), "Marca"),
-            ("seg_edad", C("Clientes", "RangoEdad"), "Rango de edad")]
-    if ciudades:
-        defs.append(("seg_ciudad", C("Ciudades", "NombreCiudad"), "Ciudad"))
-    x = xs
-    for nombre, ref, titulo in defs:
-        x -= (118 + 8)
-        segmentador(p, nombre, x, y, 118, 52, ref, titulo)
+    texto(p, "subtitulo", X0, 44, XF - X0, 22, [[(subtitulo, 9, TEXTO_2, False)]], align="center")
 
 
 def ejes_estilo(categoria=True, valores=True, unidades=1000000000, sufijo_titulo=False):
@@ -310,10 +330,8 @@ def colores_serie(c):
 # ---------------------------------------------------------------------------
 def pagina_resumen():
     p = Pagina("resumen", "Resumen ejecutivo")
-    rectangulo(p, "fondo", RIEL, 0, ANCHO - RIEL, ALTO, FONDO)
     riel(p, "resumen")
-    encabezado(p, "Panorama general de ventas, ticket y descuentos. Los filtros de arriba afectan a toda la página.")
-    fila_segmentadores(p)
+    encabezado(p, "Panorama general de ventas, ticket y descuentos. Los filtros del panel izquierdo afectan a toda la página.")
 
     y = 76
     w = (XF - X0 - 4 * GAP) / 5
@@ -341,17 +359,22 @@ def pagina_resumen():
                                   H("Calendario", "Jerarquía Fecha", "Mes")],
                      "Y": [M("Ventas Netas"), M("Ventas Año Anterior")]},
               objects=objs, vco=contenedor("Evolución de las ventas netas",
-                                           subtitulo="Año actual vs. año anterior · usá las flechas para bajar a trimestre y mes"))
+                                           subtitulo="Línea punteada = año anterior · 2014 y 2025 son años parciales · bajá a trimestre y mes con las flechas"))
 
-    # Mapa de burbujas por ciudad
-    p.agregar("mapa_ciudades", "map", X0 + w_line + GAP, y2, XF - X0 - w_line - GAP, 250,
-              query={"Category": [C("Ciudades", "NombreCiudad")], "Latitude": [C("Ciudades", "Latitud")],
-                     "Longitude": [C("Ciudades", "Longitud")], "Size": [M("Ventas Netas")]},
-              objects={"dataPoint": props(defaultColor=color(AZUL), showAllDataPoints=lit(True)),
-                       "categoryLabels": props(show=lit(True), color=color(TEXTO), fontSize=lit(9)),
-                       "bubbles": props(bubbleSize=lit(12)),
-                       "mapControls": props(autoZoom=lit(True))},
-              vco=contenedor("Ventas por ciudad", subtitulo="Tamaño de la burbuja = venta neta"))
+    # Ranking de sucursales (el visual de mapa está deshabilitado en el inquilino)
+    p.agregar("barras_sucursal", "clusteredBarChart", X0 + w_line + GAP, y2, XF - X0 - w_line - GAP, 250,
+              query={"Category": [C("Sucursales", "NombreSucursal")], "Y": [M("Ventas Netas")]},
+              objects={**ejes_estilo(valores=False), **etiquetas(), "valueAxis": props(show=lit(False)),
+                       "dataPoint": [{"properties": {"fill": {"solid": {"color": {"expr": {"FillRule": {
+                           "Input": {"Measure": {"Expression": {"SourceRef": {"Entity": "Medidas"}},
+                                                 "Property": "Ventas Netas"}},
+                           "FillRule": {"linearGradient2": {
+                               "min": {"color": {"Literal": {"Value": "'#BFDBFE'"}}},
+                               "max": {"color": {"Literal": {"Value": "'#1D4ED8'"}}},
+                               "nullColoringStrategy": {"strategy": {"Literal": {"Value": "'asZero'"}}}}}}}}}}},
+                           "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}]}}]},
+              vco=contenedor("Ventas netas por sucursal", subtitulo="Miles de millones de COP · más oscuro = más venta"),
+              orden=(M("Ventas Netas"), "Descending"))
 
     # Fila inferior: marcas, métodos de pago, categorías
     y3 = y2 + 250 + GAP
@@ -368,8 +391,9 @@ def pagina_resumen():
               objects={**leyenda(pos="Right"),
                        "labels": props(show=lit(True), labelStyle=lit("Percent of total"), color=color(TEXTO_2),
                                        fontSize=lit(8)),
-                       "slices": props(innerRadiusRatio=lit(62))},
-              vco=contenedor("Participación por método de pago"))
+                       "slices": props(innerRadiusRatio=lit(62)),
+                       "centerLabel": props(show=lit(False))},
+              vco=contenedor("Participación por método de pago", subtitulo="% de la venta neta"))
     p.agregar("barras_categoria", "clusteredColumnChart", X0 + 2 * (w3 + GAP), y3, w3, h3,
               query={"Category": [C("Productos", "Categoria")], "Y": [M("Ventas Netas")]},
               objects={**ejes_estilo(valores=False), **etiquetas(), **colores_serie(TURQUESA),
@@ -384,10 +408,8 @@ def pagina_resumen():
 # ---------------------------------------------------------------------------
 def pagina_productos():
     p = Pagina("productos", "Productos y marcas")
-    rectangulo(p, "fondo", RIEL, 0, ANCHO - RIEL, ALTO, FONDO)
     riel(p, "productos")
     encabezado(p, "Qué se vende: concentración 80/20, precio efectivo y peso de cada marca y categoría.")
-    fila_segmentadores(p)
 
     y = 76
     w = (XF - X0 - 3 * GAP) / 4
@@ -474,10 +496,8 @@ def estilo_matriz(barras=("Medidas.Ventas Netas",)):
 # ---------------------------------------------------------------------------
 def pagina_clientes():
     p = Pagina("clientes", "Clientes y canales")
-    rectangulo(p, "fondo", RIEL, 0, ANCHO - RIEL, ALTO, FONDO)
     riel(p, "clientes")
     encabezado(p, "Quién compra, cómo paga y en qué momento del día y de la semana se concentran las ventas.")
-    fila_segmentadores(p)
 
     y = 76
     w = (XF - X0 - 3 * GAP) / 4
@@ -536,10 +556,8 @@ def pagina_clientes():
 # ---------------------------------------------------------------------------
 def pagina_sucursales():
     p = Pagina("sucursales", "Sucursales y vendedores")
-    rectangulo(p, "fondo", RIEL, 0, ANCHO - RIEL, ALTO, FONDO)
     riel(p, "sucursales")
     encabezado(p, "Desempeño geográfico: ranking de sucursales, crecimiento interanual y productividad de vendedores.")
-    fila_segmentadores(p)
 
     y = 76
     w = (XF - X0 - 3 * GAP) / 4
@@ -593,10 +611,8 @@ def pagina_sucursales():
 # ---------------------------------------------------------------------------
 def pagina_margen():
     p = Pagina("margen", "Margen y escenarios")
-    rectangulo(p, "fondo", RIEL, 0, ANCHO - RIEL, ALTO, FONDO)
     riel(p, "margen")
     encabezado(p, "El dataset no trae costos: el margen se mide contra el precio de lista y se simula con un costo supuesto.")
-    fila_segmentadores(p)
 
     y = 76
     w_s = 220
@@ -658,8 +674,7 @@ def pagina_margen():
 # ---------------------------------------------------------------------------
 def pagina_rls():
     p = Pagina("seguridad", "Seguridad (RLS)")
-    rectangulo(p, "fondo", RIEL, 0, ANCHO - RIEL, ALTO, FONDO)
-    riel(p, "seguridad")
+    riel(p, "seguridad", filtros=False)
     encabezado(p, "Cada gerente ve solo lo que le corresponde. Probalo con Seguridad > Probar como rol en el modelo semántico.")
 
     y = 76
