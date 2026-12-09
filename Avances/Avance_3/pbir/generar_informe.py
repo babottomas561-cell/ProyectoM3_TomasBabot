@@ -414,13 +414,13 @@ def pagina_resumen():
     p.agregar("mapa_ciudades", "azureMap", X0 + w_line + GAP, y2, w_mapa, 250,
               query={"Category": [C("Ciudades", "NombreCiudad")], "Latitude": [C("Ciudades", "Latitud")],
                      "Longitude": [C("Ciudades", "Longitud")], "Size": [M("Ventas Netas")]},
-              objects={"bubbleLayer": props(bubbleRadius=lit(14)),
+              objects={"bubbleLayer": props(bubbleRadius=lit(10)),
                        "categoryLabels": props(show=lit(True), fontSize=lit(9), color=color(TEXTO)),
                        # Nombres de propiedades leídos de lo que guarda Power BI al apagar las opciones en edición
                        "mapControls": props(showLabels=lit(False), showStylePicker=lit(False),
                                             showNavigationControls=lit(False), pitch=lit(False),
-                                            zoom=lit(4.92), centerLatitude=lit(4.8496),
-                                            centerLongitude=lit(-75.3081))},
+                                            zoom=lit(5.55), centerLatitude=lit(5.05),
+                                            centerLongitude=lit(-75.15))},
               vco=con_tooltip(contenedor("Mapa de ventas por ciudad", subtitulo="Tamaño de la burbuja = venta neta")))
     x_suc = X0 + w_line + GAP + w_mapa + GAP
     p.agregar("barras_sucursal", "clusteredBarChart", x_suc, y2, XF - x_suc, 250,
