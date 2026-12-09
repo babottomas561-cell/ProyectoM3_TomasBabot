@@ -781,7 +781,25 @@ def pagina_rls():
         [("", 6, TEXTO, False)],
         [("Ejemplo: juliana.mejia@techcore.com.co (Gerente Sucursal, Bogotá #1) solo ve TechCore Bogotá #1; "
           "andres.gomez@techcore.com.co (Gerente Regional, Bogotá) ve Bogotá #1 y #2.", 9, TEXTO_2, False)],
-    ], fondo=BLANCO)
+        [("", 8, TEXTO, False)],
+        [("Prueba de las reglas", 12, TEXTO, True)],
+        [("Simulé con DAX lo que ve cada usuario de la tabla (validacion_rls.dax):", 9, TEXTO_2, False)],
+        [("", 4, TEXTO, False)],
+        [("valentina.rios", 8.5, TEXTO, True), ("  ·  Gerente Nacional  ·  ve las 6 sucursales  ·  $ 456.491.670.000", 8.5, TEXTO_2, False)],
+        [("andres.gomez", 8.5, TEXTO, True), ("  ·  Gerente Regional  ·  ve Bogotá #1 y #2  ·  $ 139.607.510.000", 8.5, TEXTO_2, False)],
+        [("camila.torres", 8.5, TEXTO, True), ("  ·  Gerente Regional  ·  ve Cali  ·  $ 56.403.415.000", 8.5, TEXTO_2, False)],
+        [("santiago.restrepo", 8.5, TEXTO, True), ("  ·  Gerente Regional  ·  ve Medellín #1 y #2  ·  $ 203.861.345.000", 8.5, TEXTO_2, False)],
+        [("laura.ospina", 8.5, TEXTO, True), ("  ·  Gerente Regional  ·  ve Pereira  ·  $ 56.619.400.000", 8.5, TEXTO_2, False)],
+        [("juliana.mejia", 8.5, TEXTO, True), ("  ·  Gerente Sucursal  ·  ve Bogotá #1  ·  $ 69.506.580.000", 8.5, TEXTO_2, False)],
+        [("felipe.rojas", 8.5, TEXTO, True), ("  ·  Gerente Sucursal  ·  ve Bogotá #2  ·  $ 70.100.930.000", 8.5, TEXTO_2, False)],
+        [("daniela.castro", 8.5, TEXTO, True), ("  ·  Gerente Sucursal  ·  ve Cali  ·  $ 56.403.415.000", 8.5, TEXTO_2, False)],
+        [("mateo.vargas", 8.5, TEXTO, True), ("  ·  Gerente Sucursal  ·  ve Medellín #1  ·  $ 112.840.990.000", 8.5, TEXTO_2, False)],
+        [("sara.londono", 8.5, TEXTO, True), ("  ·  Gerente Sucursal  ·  ve Medellín #2  ·  $ 91.020.355.000", 8.5, TEXTO_2, False)],
+        [("tomas.herrera", 8.5, TEXTO, True), ("  ·  Gerente Sucursal  ·  ve Pereira  ·  $ 56.619.400.000", 8.5, TEXTO_2, False)],
+        [("", 4, TEXTO, False)],
+        [("Las seis sucursales suman exactamente el total nacional: ninguna venta queda sin gerente ni se ve dos veces.",
+          9, VERDE, True)],
+    ], fondo=BLANCO, padding=8)
     return p
 
 
