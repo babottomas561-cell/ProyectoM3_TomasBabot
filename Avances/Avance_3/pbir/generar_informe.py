@@ -778,9 +778,6 @@ def pagina_rls():
         [("", 6, TEXTO, False)],
         [("La tabla Usuarios (11 personas) está oculta y en los roles restringidos cada usuario solo ve su propia fila. "
           "Para asignar personas reales a cada rol: Modelo semántico > Seguridad.", 9, TEXTO_2, False)],
-        [("", 6, TEXTO, False)],
-        [("Ejemplo: juliana.mejia@techcore.com.co (Gerente Sucursal, Bogotá #1) solo ve TechCore Bogotá #1; "
-          "andres.gomez@techcore.com.co (Gerente Regional, Bogotá) ve Bogotá #1 y #2.", 9, TEXTO_2, False)],
         [("", 8, TEXTO, False)],
         [("Prueba de las reglas", 12, TEXTO, True)],
         [("Simulé con DAX lo que ve cada usuario de la tabla (validacion_rls.dax):", 9, TEXTO_2, False)],
